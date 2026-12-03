@@ -1,0 +1,233 @@
+[
+  {
+    "id": "EC2-001",
+    "title": "EC2 instance allows IMDSv1",
+    "description": "The instance metadata service accepts requests without a session token (HttpTokens=optional).",
+    "service": "EC2",
+    "category": "Credential exposure",
+    "severity": "MEDIUM",
+    "provider": "aws",
+    "resource_type": "ec2_instance",
+    "check": "ec2_imdsv1",
+    "params": {},
+    "requires": [
+      "ec2:DescribeInstances"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "SSRF or open-proxy bugs in applications can steal the instance role's credentials.",
+    "remediation": {
+      "summary": "Require IMDSv2 on the instance and set it as the launch default.",
+      "steps": [
+        "Require IMDSv2 on the instance and set it as the launch default."
+      ],
+      "cli_example": "aws ec2 modify-instance-metadata-options --instance-id {instance_id} --http-tokens required --region {region}",
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: imds",
+        "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/configuring-instance-metadata-service.html"
+      }
+    ],
+    "benchmarks": [
+      "AWS FSBP EC2.8"
+    ],
+    "risk_modifiers": [
+      {
+        "when": "public_instance",
+        "delta": 1
+      }
+    ],
+    "enabled": true
+  },
+  {
+    "id": "EC2-002",
+    "title": "EBS volume is not encrypted",
+    "description": "The EBS volume is not encrypted.",
+    "service": "EC2",
+    "category": "Encryption at rest",
+    "severity": "MEDIUM",
+    "provider": "aws",
+    "resource_type": "ebs_volume",
+    "check": "ebs_unencrypted",
+    "params": {},
+    "requires": [
+      "ec2:DescribeVolumes"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "Data on the volume and its snapshots is readable if the media or snapshot is accessed outside the instance.",
+    "remediation": {
+      "summary": "Create an encrypted copy via snapshot and replace the volume.",
+      "steps": [
+        "Create an encrypted copy via snapshot and replace the volume.",
+        "Enable EBS encryption by default in the region."
+      ],
+      "cli_example": null,
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: ebs",
+        "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-encryption.html"
+      }
+    ],
+    "benchmarks": [
+      "CIS AWS Foundations 2.2.1"
+    ],
+    "risk_modifiers": [],
+    "enabled": true
+  },
+  {
+    "id": "EC2-003",
+    "title": "EBS volume is unattached",
+    "description": "The volume is in the 'available' state and not attached to an instance.",
+    "service": "EC2",
+    "category": "Hygiene",
+    "severity": "LOW",
+    "provider": "aws",
+    "resource_type": "ebs_volume",
+    "check": "ebs_unattached",
+    "params": {},
+    "requires": [
+      "ec2:DescribeVolumes"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "Forgotten volumes retain data that nobody monitors or patches, and incur cost.",
+    "remediation": {
+      "summary": "Snapshot if needed, then delete the volume.",
+      "steps": [
+        "Snapshot if needed, then delete the volume."
+      ],
+      "cli_example": null,
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: ebs",
+        "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-encryption.html"
+      }
+    ],
+    "benchmarks": [],
+    "risk_modifiers": [],
+    "enabled": true
+  },
+  {
+    "id": "EC2-004",
+    "title": "EBS encryption by default is disabled in region",
+    "description": "New EBS volumes in this region are not encrypted by default.",
+    "service": "EC2",
+    "category": "Encryption at rest",
+    "severity": "LOW",
+    "provider": "aws",
+    "resource_type": "regional_setting",
+    "check": "ebs_default_encryption",
+    "params": {},
+    "requires": [
+      "ec2:GetEbsEncryptionByDefault"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "Any volume created without explicit encryption will be plaintext.",
+    "remediation": {
+      "summary": "Enable EBS encryption by default in the region.",
+      "steps": [
+        "Enable EBS encryption by default in the region."
+      ],
+      "cli_example": "aws ec2 enable-ebs-encryption-by-default --region {region}",
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: ebs",
+        "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-encryption.html"
+      }
+    ],
+    "benchmarks": [],
+    "risk_modifiers": [],
+    "enabled": true
+  },
+  {
+    "id": "EC2-005",
+    "title": "EBS snapshot is shared publicly",
+    "description": "An EBS snapshot owned by this account is restorable by all AWS accounts.",
+    "service": "EC2",
+    "category": "Data exposure",
+    "severity": "CRITICAL",
+    "provider": "aws",
+    "resource_type": "ec2_public_artifact",
+    "check": "ec2_public_artifact",
+    "params": {
+      "kind": "snapshot"
+    },
+    "requires": [
+      "ec2:DescribeSnapshots",
+      "ec2:DescribeSnapshotAttribute"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "Anyone can copy the snapshot and read all data on it.",
+    "remediation": {
+      "summary": "Make the snapshot private immediately; assume the data was copied and rotate any secrets it contained.",
+      "steps": [
+        "Make the snapshot private immediately; assume the data was copied and rotate any secrets it contained."
+      ],
+      "cli_example": "aws ec2 modify-snapshot-attribute --snapshot-id {artifact_id} --attribute createVolumePermission --operation-type remove --group-names all --region {region}",
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: ebssnap",
+        "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-modifying-snapshot-permissions.html"
+      }
+    ],
+    "benchmarks": [],
+    "risk_modifiers": [],
+    "enabled": true
+  },
+  {
+    "id": "EC2-006",
+    "title": "AMI is shared publicly",
+    "description": "An AMI owned by this account is public.",
+    "service": "EC2",
+    "category": "Data exposure",
+    "severity": "HIGH",
+    "provider": "aws",
+    "resource_type": "ec2_public_artifact",
+    "check": "ec2_public_artifact",
+    "params": {
+      "kind": "ami"
+    },
+    "requires": [
+      "ec2:DescribeImages"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "Images often contain credentials, keys and proprietary software.",
+    "remediation": {
+      "summary": "Make the AMI private unless publication is intended and the image has been scrubbed.",
+      "steps": [
+        "Make the AMI private unless publication is intended and the image has been scrubbed."
+      ],
+      "cli_example": "aws ec2 modify-image-attribute --image-id {artifact_id} --launch-permission \"Remove=[{{Group=all}}]\" --region {region}",
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: ami",
+        "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/sharingamis-intro.html"
+      }
+    ],
+    "benchmarks": [],
+    "risk_modifiers": [],
+    "enabled": true
+  }
+]

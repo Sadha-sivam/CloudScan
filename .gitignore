@@ -1,0 +1,33 @@
+.venv/
+venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+*.db
+.env
+cloudscan-reports/
+
+# Environment and secrets
+.env.*
+!.env.example
+.streamlit/secrets.toml
+.aws/
+credentials
+credentials.*
+secrets/
+
+# Certificates and private keys
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local development files
+.DS_Store
+*.log
+.coverage
+htmlcov/
+*.bak

@@ -1,0 +1,427 @@
+[
+  {
+    "id": "ECR-001",
+    "title": "ECR repository has no image scanning",
+    "description": "Scan-on-push is off and no registry scanning rule covers the repository.",
+    "service": "ECR",
+    "category": "Vulnerability management",
+    "severity": "MEDIUM",
+    "provider": "aws",
+    "resource_type": "ecr_repository",
+    "check": "ecr_scan_disabled",
+    "params": {},
+    "requires": [
+      "ecr:DescribeRepositories",
+      "ecr:GetRegistryScanningConfiguration"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "Vulnerable images are deployed unnoticed.",
+    "remediation": {
+      "summary": "Enable scan on push or a registry scanning rule.",
+      "steps": [
+        "Enable scan on push or a registry scanning rule."
+      ],
+      "cli_example": "aws ecr put-image-scanning-configuration --repository-name {repository} --image-scanning-configuration scanOnPush=true --region {region}",
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: ecrscan",
+        "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-scanning.html"
+      }
+    ],
+    "benchmarks": [],
+    "risk_modifiers": [],
+    "enabled": true
+  },
+  {
+    "id": "ECR-002",
+    "title": "Latest ECR image has critical or high vulnerabilities",
+    "description": "The most recently pushed image has critical/high findings in its basic scan summary.",
+    "service": "ECR",
+    "category": "Vulnerability management",
+    "severity": "MEDIUM",
+    "provider": "aws",
+    "resource_type": "ecr_repository",
+    "check": "ecr_vulnerable_image",
+    "params": {},
+    "requires": [
+      "ecr:DescribeRepositories",
+      "ecr:DescribeImages"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "Known exploitable vulnerabilities in deployed containers.",
+    "remediation": {
+      "summary": "Rebuild on patched base images.",
+      "steps": [
+        "Rebuild on patched base images."
+      ],
+      "cli_example": null,
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: ecrscan",
+        "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-scanning.html"
+      }
+    ],
+    "benchmarks": [],
+    "risk_modifiers": [
+      {
+        "when": "critical_vulns",
+        "delta": 1
+      }
+    ],
+    "enabled": true
+  },
+  {
+    "id": "ECR-003",
+    "title": "ECR repository policy allows any principal",
+    "description": "The repository policy has Principal '*' without a restricting condition.",
+    "service": "ECR",
+    "category": "Dangerous policy",
+    "severity": "HIGH",
+    "provider": "aws",
+    "resource_type": "ecr_repository",
+    "check": "ecr_policy_public",
+    "params": {},
+    "requires": [
+      "ecr:DescribeRepositories",
+      "ecr:GetRepositoryPolicy"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "Anyone can pull (or push) your images.",
+    "remediation": {
+      "summary": "Restrict the principal.",
+      "steps": [
+        "Restrict the principal."
+      ],
+      "cli_example": null,
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: ecrpol",
+        "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/repository-policies.html"
+      }
+    ],
+    "benchmarks": [],
+    "risk_modifiers": [],
+    "enabled": true
+  },
+  {
+    "id": "ECS-001",
+    "title": "ECS task role is overly permissive",
+    "description": "The task role has administrator access or privilege-escalation permissions.",
+    "service": "ECS",
+    "category": "Excessive permissions",
+    "severity": "HIGH",
+    "provider": "aws",
+    "resource_type": "ecs_task_definition",
+    "check": "ecs_task_role_excessive",
+    "params": {},
+    "requires": [
+      "ecs:ListTaskDefinitionFamilies",
+      "ecs:DescribeTaskDefinition",
+      "iam:*"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "Container compromise becomes account compromise.",
+    "remediation": {
+      "summary": "Use a least-privilege task role.",
+      "steps": [
+        "Use a least-privilege task role."
+      ],
+      "cli_example": null,
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: ecstask",
+        "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-iam-roles.html"
+      }
+    ],
+    "benchmarks": [],
+    "risk_modifiers": [],
+    "enabled": true
+  },
+  {
+    "id": "ECS-002",
+    "title": "ECS task definition has secrets in environment variables",
+    "description": "Container environment variables appear to hold literal secrets (names only are stored).",
+    "service": "ECS",
+    "category": "Secret exposure",
+    "severity": "HIGH",
+    "provider": "aws",
+    "resource_type": "ecs_task_definition",
+    "check": "ecs_secrets_in_env",
+    "params": {},
+    "requires": [
+      "ecs:ListTaskDefinitionFamilies",
+      "ecs:DescribeTaskDefinition"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "Task definitions are readable by anyone with ecs:DescribeTaskDefinition.",
+    "remediation": {
+      "summary": "Use the 'secrets' field referencing Secrets Manager or SSM.",
+      "steps": [
+        "Use the 'secrets' field referencing Secrets Manager or SSM."
+      ],
+      "cli_example": null,
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: ecssecret",
+        "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/specifying-sensitive-data.html"
+      }
+    ],
+    "benchmarks": [],
+    "risk_modifiers": [],
+    "enabled": true
+  },
+  {
+    "id": "ECS-003",
+    "title": "ECS container runs in privileged mode",
+    "description": "A container definition sets privileged=true.",
+    "service": "ECS",
+    "category": "Container hardening",
+    "severity": "HIGH",
+    "provider": "aws",
+    "resource_type": "ecs_task_definition",
+    "check": "ecs_privileged",
+    "params": {},
+    "requires": [
+      "ecs:ListTaskDefinitionFamilies",
+      "ecs:DescribeTaskDefinition"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "A container escape gives root on the host.",
+    "remediation": {
+      "summary": "Remove privileged mode.",
+      "steps": [
+        "Remove privileged mode."
+      ],
+      "cli_example": null,
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: ecssec",
+        "url": "https://docs.aws.amazon.com/AmazonECS/latest/bestpracticesguide/security.html"
+      }
+    ],
+    "benchmarks": [],
+    "risk_modifiers": [],
+    "enabled": true
+  },
+  {
+    "id": "ECS-004",
+    "title": "ECS service has public IPs and an internet-open security group",
+    "description": "Tasks receive public IPs and a security group allows ingress from the internet.",
+    "service": "ECS",
+    "category": "Network exposure",
+    "severity": "HIGH",
+    "provider": "aws",
+    "resource_type": "ecs_service",
+    "check": "ecs_service_public",
+    "params": {},
+    "requires": [
+      "ecs:ListClusters",
+      "ecs:ListServices",
+      "ecs:DescribeServices",
+      "ec2:DescribeSecurityGroups"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "Tasks are directly reachable from the internet.",
+    "remediation": {
+      "summary": "Run tasks in private subnets behind a load balancer.",
+      "steps": [
+        "Run tasks in private subnets behind a load balancer."
+      ],
+      "cli_example": null,
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: ecssec",
+        "url": "https://docs.aws.amazon.com/AmazonECS/latest/bestpracticesguide/security.html"
+      },
+      {
+        "title": "AWS documentation: sg",
+        "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html"
+      }
+    ],
+    "benchmarks": [],
+    "risk_modifiers": [],
+    "enabled": true
+  },
+  {
+    "id": "EKS-001",
+    "title": "EKS API endpoint is public and open to the internet",
+    "description": "The cluster endpoint is public with 0.0.0.0/0 allowed.",
+    "service": "EKS",
+    "category": "Network exposure",
+    "severity": "HIGH",
+    "provider": "aws",
+    "resource_type": "eks_cluster",
+    "check": "eks_public_endpoint",
+    "params": {},
+    "requires": [
+      "eks:ListClusters",
+      "eks:DescribeCluster"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "The Kubernetes API is exposed to internet scanning and credential attacks.",
+    "remediation": {
+      "summary": "Restrict public access CIDRs or use private endpoint only.",
+      "steps": [
+        "Restrict public access CIDRs or use private endpoint only."
+      ],
+      "cli_example": "aws eks update-cluster-config --name {cluster_name} --resources-vpc-config endpointPublicAccess=false,endpointPrivateAccess=true --region {region}",
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: eksep",
+        "url": "https://docs.aws.amazon.com/eks/latest/userguide/cluster-endpoint.html"
+      }
+    ],
+    "benchmarks": [],
+    "risk_modifiers": [],
+    "enabled": true
+  },
+  {
+    "id": "EKS-002",
+    "title": "EKS control plane logging is incomplete",
+    "description": "api, audit or authenticator logs are not enabled.",
+    "service": "EKS",
+    "category": "Logging gap",
+    "severity": "MEDIUM",
+    "provider": "aws",
+    "resource_type": "eks_cluster",
+    "check": "eks_logging",
+    "params": {
+      "required_types": [
+        "api",
+        "audit",
+        "authenticator"
+      ]
+    },
+    "requires": [
+      "eks:ListClusters",
+      "eks:DescribeCluster"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "Cluster access cannot be audited.",
+    "remediation": {
+      "summary": "Enable the missing log types.",
+      "steps": [
+        "Enable the missing log types."
+      ],
+      "cli_example": null,
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: ekslog",
+        "url": "https://docs.aws.amazon.com/eks/latest/userguide/control-plane-logs.html"
+      }
+    ],
+    "benchmarks": [],
+    "risk_modifiers": [],
+    "enabled": true
+  },
+  {
+    "id": "EKS-003",
+    "title": "EKS secrets are not envelope-encrypted",
+    "description": "No KMS encryption configuration for Kubernetes secrets.",
+    "service": "EKS",
+    "category": "Encryption at rest",
+    "severity": "MEDIUM",
+    "provider": "aws",
+    "resource_type": "eks_cluster",
+    "check": "eks_secrets_encryption",
+    "params": {},
+    "requires": [
+      "eks:ListClusters",
+      "eks:DescribeCluster"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "Secrets in etcd rely only on volume encryption.",
+    "remediation": {
+      "summary": "Enable envelope encryption of secrets with a KMS key.",
+      "steps": [
+        "Enable envelope encryption of secrets with a KMS key."
+      ],
+      "cli_example": null,
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: eksenc",
+        "url": "https://docs.aws.amazon.com/eks/latest/userguide/enable-kms.html"
+      }
+    ],
+    "benchmarks": [],
+    "risk_modifiers": [],
+    "enabled": true
+  },
+  {
+    "id": "EKS-004",
+    "title": "EKS cluster uses legacy ConfigMap-only authentication",
+    "description": "authenticationMode is CONFIG_MAP; access entries (API) are not enabled.",
+    "service": "EKS",
+    "category": "Access configuration",
+    "severity": "LOW",
+    "provider": "aws",
+    "resource_type": "eks_cluster",
+    "check": "eks_auth_mode",
+    "params": {},
+    "requires": [
+      "eks:ListClusters",
+      "eks:DescribeCluster"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "aws-auth ConfigMap edits are hard to audit and easy to break.",
+    "remediation": {
+      "summary": "Migrate to API_AND_CONFIG_MAP then API mode.",
+      "steps": [
+        "Migrate to API_AND_CONFIG_MAP then API mode."
+      ],
+      "cli_example": null,
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: eksae",
+        "url": "https://docs.aws.amazon.com/eks/latest/userguide/access-entries.html"
+      }
+    ],
+    "benchmarks": [],
+    "risk_modifiers": [],
+    "enabled": true
+  }
+]

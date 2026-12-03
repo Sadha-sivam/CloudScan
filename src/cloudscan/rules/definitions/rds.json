@@ -1,0 +1,318 @@
+[
+  {
+    "id": "RDS-001",
+    "title": "RDS database is publicly accessible",
+    "description": "The database instance is flagged PubliclyAccessible and receives a public address.",
+    "service": "RDS",
+    "category": "Network exposure",
+    "severity": "HIGH",
+    "provider": "aws",
+    "resource_type": "rds_database",
+    "check": "rds_public",
+    "params": {},
+    "requires": [
+      "rds:DescribeDBInstances",
+      "ec2:DescribeSecurityGroups"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "The database engine is reachable from the internet and exposed to brute force and exploits.",
+    "remediation": {
+      "summary": "Disable public accessibility and place the database in private subnets.",
+      "steps": [
+        "Disable public accessibility and place the database in private subnets."
+      ],
+      "cli_example": "aws rds modify-db-instance --db-instance-identifier {db_identifier} --no-publicly-accessible --apply-immediately --region {region}",
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: rdssec",
+        "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_BestPractices.html"
+      }
+    ],
+    "benchmarks": [],
+    "risk_modifiers": [
+      {
+        "when": "world_open_sg",
+        "delta": 1
+      }
+    ],
+    "enabled": true
+  },
+  {
+    "id": "RDS-002",
+    "title": "RDS storage is not encrypted",
+    "description": "Storage encryption is disabled.",
+    "service": "RDS",
+    "category": "Encryption at rest",
+    "severity": "HIGH",
+    "provider": "aws",
+    "resource_type": "rds_database",
+    "check": "rds_unencrypted",
+    "params": {},
+    "requires": [
+      "rds:DescribeDBInstances",
+      "rds:DescribeDBClusters"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "Database files, logs, backups and snapshots are unencrypted.",
+    "remediation": {
+      "summary": "Restore from an encrypted copy of a snapshot (encryption cannot be enabled in place).",
+      "steps": [
+        "Restore from an encrypted copy of a snapshot (encryption cannot be enabled in place)."
+      ],
+      "cli_example": null,
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: rdsenc",
+        "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Overview.Encryption.html"
+      }
+    ],
+    "benchmarks": [
+      "CIS AWS Foundations 2.3.1"
+    ],
+    "risk_modifiers": [],
+    "enabled": true
+  },
+  {
+    "id": "RDS-003",
+    "title": "RDS backup retention is too short",
+    "description": "Automated backup retention is below 7 days (0 means disabled). Configurable.",
+    "service": "RDS",
+    "category": "Resilience",
+    "severity": "MEDIUM",
+    "provider": "aws",
+    "resource_type": "rds_database",
+    "check": "rds_backup_retention",
+    "params": {
+      "min_days": 7
+    },
+    "requires": [
+      "rds:DescribeDBInstances",
+      "rds:DescribeDBClusters"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "Limits point-in-time recovery after corruption, ransomware or accidental deletion.",
+    "remediation": {
+      "summary": "Set retention to at least 7 days.",
+      "steps": [
+        "Set retention to at least 7 days."
+      ],
+      "cli_example": "aws rds modify-db-instance --db-instance-identifier {db_identifier} --backup-retention-period 7 --apply-immediately --region {region}",
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: rdsbk",
+        "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithAutomatedBackups.html"
+      }
+    ],
+    "benchmarks": [],
+    "risk_modifiers": [
+      {
+        "when": "backups_disabled",
+        "delta": 1
+      }
+    ],
+    "enabled": true
+  },
+  {
+    "id": "RDS-004",
+    "title": "RDS deletion protection is disabled",
+    "description": "Deletion protection is off.",
+    "service": "RDS",
+    "category": "Resilience",
+    "severity": "LOW",
+    "provider": "aws",
+    "resource_type": "rds_database",
+    "check": "rds_deletion_protection",
+    "params": {},
+    "requires": [
+      "rds:DescribeDBInstances",
+      "rds:DescribeDBClusters"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "The database can be deleted by a single API call.",
+    "remediation": {
+      "summary": "Enable deletion protection.",
+      "steps": [
+        "Enable deletion protection."
+      ],
+      "cli_example": "aws rds modify-db-instance --db-instance-identifier {db_identifier} --deletion-protection --apply-immediately --region {region}",
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: rdsdel",
+        "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_DeleteInstance.html"
+      }
+    ],
+    "benchmarks": [],
+    "risk_modifiers": [],
+    "enabled": true
+  },
+  {
+    "id": "RDS-005",
+    "title": "RDS snapshot is not encrypted",
+    "description": "The snapshot is unencrypted.",
+    "service": "RDS",
+    "category": "Encryption at rest",
+    "severity": "MEDIUM",
+    "provider": "aws",
+    "resource_type": "rds_snapshot",
+    "check": "rds_snapshot_unencrypted",
+    "params": {},
+    "requires": [
+      "rds:DescribeDBSnapshots",
+      "rds:DescribeDBClusterSnapshots"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "Snapshot data can be restored and read without key protection.",
+    "remediation": {
+      "summary": "Copy the snapshot with encryption enabled and delete the original.",
+      "steps": [
+        "Copy the snapshot with encryption enabled and delete the original."
+      ],
+      "cli_example": null,
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: rdsenc",
+        "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Overview.Encryption.html"
+      }
+    ],
+    "benchmarks": [],
+    "risk_modifiers": [],
+    "enabled": true
+  },
+  {
+    "id": "RDS-006",
+    "title": "RDS snapshot is shared publicly",
+    "description": "A manual snapshot is restorable by all AWS accounts.",
+    "service": "RDS",
+    "category": "Data exposure",
+    "severity": "CRITICAL",
+    "provider": "aws",
+    "resource_type": "rds_snapshot",
+    "check": "rds_snapshot_public",
+    "params": {},
+    "requires": [
+      "rds:DescribeDBSnapshots",
+      "rds:DescribeDBSnapshotAttributes",
+      "rds:DescribeDBClusterSnapshots",
+      "rds:DescribeDBClusterSnapshotAttributes"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "Anyone can restore a copy of the database.",
+    "remediation": {
+      "summary": "Remove the 'all' restore attribute immediately and treat data as exposed.",
+      "steps": [
+        "Remove the 'all' restore attribute immediately and treat data as exposed."
+      ],
+      "cli_example": "aws rds modify-db-snapshot-attribute --db-snapshot-identifier {snapshot_id} --attribute-name restore --values-to-remove all --region {region}",
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: rdsshare",
+        "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ShareSnapshot.html"
+      }
+    ],
+    "benchmarks": [],
+    "risk_modifiers": [],
+    "enabled": true
+  },
+  {
+    "id": "RDS-007",
+    "title": "Database security group allows the internet on the database port",
+    "description": "A security group attached to the database allows 0.0.0.0/0 (or ::/0) on the DB port, although the instance is not flagged publicly accessible.",
+    "service": "RDS",
+    "category": "Network exposure",
+    "severity": "HIGH",
+    "provider": "aws",
+    "resource_type": "rds_database",
+    "check": "rds_open_security_group",
+    "params": {},
+    "requires": [
+      "rds:DescribeDBInstances",
+      "ec2:DescribeSecurityGroups"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "A routing or accessibility change would immediately expose the database.",
+    "remediation": {
+      "summary": "Restrict the source to application security groups or CIDRs.",
+      "steps": [
+        "Restrict the source to application security groups or CIDRs."
+      ],
+      "cli_example": null,
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: rdssec",
+        "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_BestPractices.html"
+      },
+      {
+        "title": "AWS documentation: sg",
+        "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html"
+      }
+    ],
+    "benchmarks": [],
+    "risk_modifiers": [],
+    "enabled": true
+  },
+  {
+    "id": "RDS-008",
+    "title": "RDS database exports no logs to CloudWatch",
+    "description": "No database log types are exported to CloudWatch Logs.",
+    "service": "RDS",
+    "category": "Logging gap",
+    "severity": "LOW",
+    "provider": "aws",
+    "resource_type": "rds_database",
+    "check": "rds_logging",
+    "params": {},
+    "requires": [
+      "rds:DescribeDBInstances",
+      "rds:DescribeDBClusters"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "Authentication failures and queries cannot be investigated centrally.",
+    "remediation": {
+      "summary": "Enable log exports appropriate for the engine.",
+      "steps": [
+        "Enable log exports appropriate for the engine."
+      ],
+      "cli_example": null,
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: rdslog",
+        "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_LogAccess.html"
+      }
+    ],
+    "benchmarks": [],
+    "risk_modifiers": [],
+    "enabled": true
+  }
+]

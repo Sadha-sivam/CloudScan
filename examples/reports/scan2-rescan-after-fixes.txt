@@ -1,0 +1,83 @@
+MOCK SCAN - sample data (mock:partially_remediated), not a real AWS account
+Scan #2  CloudScan 1.0.0  finished 2026-11-04 08:52:26 UTC
+
+31 findings across 20 resources. Posture score 17/100.
+  Critical 6   High 10   Medium 7   Low 8   Informational 0
+  New 7   Still open 24   Resolved 9
+  (compared with scan #1)
+
+CRITICAL      IAM-002  [OPEN] IAM user has full administrator privileges
+              legacy-admin  (User holds full administrator privileges)
+CRITICAL      IAM-003  [OPEN] IAM console user has no MFA
+              legacy-admin  (User can sign in to the console but has no MFA device)
+CRITICAL      IAM-006  [OPEN] Root user has access keys
+              AWS account 123456789012  (The root user has access keys)
+CRITICAL      NET-003  [OPEN] Database port is open to the internet
+              db-sg  (Database port(s) reachable from the entire internet)
+CRITICAL      S3-001   [NEW ] S3 bucket is publicly accessible
+              acme-new-analytics  (Bucket is publicly accessible via its ACL)
+CRITICAL      S3-001   [OPEN] S3 bucket is publicly accessible
+              acme-public-assets  (Bucket is publicly accessible via its ACL)
+HIGH          IAM-001  [OPEN] IAM policy grants full administrator access (Action * on Resource *)
+              ci-wildcard-policy  (Customer-managed policy allows Action '*' on Resource '*')
+HIGH          IAM-002  [OPEN] IAM user has full administrator privileges
+              alice.admin  (User holds full administrator privileges)
+HIGH          IAM-002  [OPEN] IAM user has full administrator privileges
+              bob.devops  (User holds full administrator privileges)
+HIGH          IAM-002  [OPEN] IAM user has full administrator privileges
+              ci-deployer  (User holds full administrator privileges)
+HIGH          IAM-004  [OPEN] IAM access key is older than the rotation limit
+              bob.devops  (1 active access key(s) older than 90 days)
+HIGH          IAM-004  [OPEN] IAM access key is older than the rotation limit
+              ci-deployer  (1 active access key(s) older than 90 days)
+HIGH          NET-002  [OPEN] RDP (port 3389) is open to the internet
+              windows-sg  (RDP (3389) reachable from the entire internet)
+HIGH          NET-005  [OPEN] Legacy or administrative service port is open to the internet
+              legacy-ftp  (Legacy/administrative service port(s) reachable from the entire internet)
+HIGH          S3-002   [NEW ] S3 Block Public Access is not fully enabled
+              acme-new-analytics  (S3 Block Public Access is not configured on this bucket and not fully enabled at account level)
+HIGH          S3-002   [OPEN] S3 Block Public Access is not fully enabled
+              acme-public-assets  (S3 Block Public Access is not configured on this bucket and not fully enabled at account level)
+MEDIUM        IAM-007  [OPEN] Root user was used recently
+              AWS account 123456789012  (The root user was used 10 day(s) ago)
+MEDIUM        IAM-008  [OPEN] Too many IAM users have administrator access
+              AWS account 123456789012  (4 IAM users have administrator access (threshold 3))
+MEDIUM        LOG-002  [NEW ] No CloudTrail trail covers all regions
+              AWS account 123456789012  (Trails are logging, but none of them covers all regions)
+MEDIUM        NET-006  [OPEN] Default security group allows inbound traffic from IP ranges
+              default  (Default security group allows inbound traffic from IP ranges)
+MEDIUM        S3-003   [NEW ] S3 bucket has no default encryption
+              acme-new-analytics  (No default server-side encryption configuration was found)
+MEDIUM        S3-004   [OPEN] S3 bucket versioning is not enabled
+              acme-customer-exports  (Bucket versioning is disabled)
+MEDIUM        S3-005   [OPEN] S3 server access logging is disabled
+              acme-customer-exports  (Server access logging is disabled)
+LOW           IAM-009  [OPEN] Permissions are attached directly to an IAM user
+              alice.admin  (Permissions are attached directly to the user instead of through a group or role)
+LOW           IAM-009  [OPEN] Permissions are attached directly to an IAM user
+              ci-deployer  (Permissions are attached directly to the user instead of through a group or role)
+LOW           IAM-009  [OPEN] Permissions are attached directly to an IAM user
+              legacy-admin  (Permissions are attached directly to the user instead of through a group or role)
+LOW           LOG-003  [NEW ] CloudTrail log file validation is disabled
+              main-trail  (Log file integrity validation is disabled)
+LOW           S3-004   [OPEN] S3 bucket versioning is not enabled
+              acme-app-logs  (Bucket versioning is suspended)
+LOW           S3-004   [NEW ] S3 bucket versioning is not enabled
+              acme-new-analytics  (Bucket versioning is disabled)
+LOW           S3-005   [OPEN] S3 server access logging is disabled
+              acme-app-logs  (Server access logging is disabled)
+LOW           S3-005   [NEW ] S3 server access logging is disabled
+              acme-new-analytics  (Server access logging is disabled)
+
+Resolved since the previous scan:
+  RESOLVED  IAM-003  alice.admin  (IAM console user has no MFA)
+  RESOLVED  IAM-005  AWS account 123456789012  (Root user has no MFA)
+  RESOLVED  S3-001   acme-customer-exports  (S3 bucket is publicly accessible)
+  RESOLVED  S3-002   acme-customer-exports  (S3 Block Public Access is not fully enabled)
+  RESOLVED  IAM-004  alice.admin  (IAM access key is older than the rotation limit)
+  RESOLVED  LOG-001  AWS account 123456789012  (CloudTrail is not logging)
+  RESOLVED  NET-001  web-sg  (SSH (port 22) is open to the internet)
+  RESOLVED  NET-004  debug-all  (All ports and protocols are open to the internet)
+  RESOLVED  S3-003   acme-customer-exports  (S3 bucket has no default encryption)
+
+CloudScan never changes cloud resources. Remediation commands in reports are suggestions only.

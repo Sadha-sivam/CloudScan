@@ -1,0 +1,2452 @@
+{
+  "report": {
+    "generator": "cloudscan",
+    "tool_version": "1.0.0",
+    "disclaimer": "CloudScan only reads configuration. It never changes cloud resources, and the commands shown in remediation guidance are suggestions that you must review and run yourself.",
+    "data_origin": "SAMPLE DATA (mock) - not a real AWS account"
+  },
+  "scan": {
+    "scan_id": 1,
+    "scan_uid": "5d610a948799484580e6b014a21f78eb",
+    "source": "mock",
+    "provider": "aws",
+    "dataset": "mock:insecure",
+    "description": "Deliberately misconfigured sample AWS account used for demos and tests.",
+    "account_id": "123456789012",
+    "regions": [
+      "us-east-1"
+    ],
+    "started_at": "2026-11-04T08:52:26.214456Z",
+    "finished_at": "2026-11-04T08:52:26.217384Z",
+    "tool_version": "1.0.0",
+    "resource_count": 20,
+    "finding_count": 33,
+    "severity_counts": {
+      "CRITICAL": 10,
+      "HIGH": 13,
+      "MEDIUM": 5,
+      "LOW": 5,
+      "INFORMATIONAL": 0
+    },
+    "new_count": 33,
+    "open_count": 0,
+    "resolved_count": 0,
+    "unverified_count": 0,
+    "posture_score": 13,
+    "previous_scan_id": null,
+    "rules_evaluated": 23,
+    "collection_issues": [],
+    "rule_errors": [],
+    "api_operations": []
+  },
+  "findings": [
+    {
+      "fingerprint": "ff014197b1fbdd05",
+      "rule_id": "IAM-002",
+      "title": "IAM user has full administrator privileges",
+      "description": "The user has administrator access through an attached policy, an inline policy, or a group.",
+      "service": "IAM",
+      "category": "Excessive permissions",
+      "severity": "CRITICAL",
+      "base_severity": "HIGH",
+      "risk_score": 90,
+      "resource_id": "arn:aws:iam::123456789012:user/alice.admin",
+      "resource_type": "iam_user",
+      "resource_name": "alice.admin",
+      "region": null,
+      "account_id": "123456789012",
+      "source": "mock",
+      "summary": "User holds full administrator privileges",
+      "evidence": {
+        "admin_via": [
+          {
+            "policy": "AdministratorAccess",
+            "source": "attached"
+          }
+        ],
+        "is_admin": true,
+        "console_without_mfa": true
+      },
+      "impact": "Long-lived administrator credentials are the most valuable target for attackers. Compromise of this user is compromise of the whole account.",
+      "remediation": {
+        "summary": "Remove standing administrator access; use roles with temporary credentials.",
+        "steps": [
+          "Confirm the user truly needs administrator access.",
+          "Replace with scoped permissions or role-based, time-limited admin access (IAM Identity Center / assume-role with MFA).",
+          "Detach the administrator policy or remove the user from the admin group."
+        ],
+        "cli_example": "aws iam detach-user-policy --user-name alice.admin --policy-arn arn:aws:iam::aws:policy/AdministratorAccess",
+        "verification": "Rescan: the finding should disappear.",
+        "automated": false
+      },
+      "references": [
+        {
+          "title": "Security best practices in IAM",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"
+        }
+      ],
+      "benchmarks": [
+        "CIS AWS Foundations Benchmark v1.4 1.16"
+      ],
+      "risk_adjustments": [
+        {
+          "reason": "Administrator can sign in to the console without MFA",
+          "delta": 1
+        }
+      ],
+      "status": "NEW",
+      "first_seen_at": "2026-11-04T08:52:26.215698Z",
+      "first_seen_scan_id": 1
+    },
+    {
+      "fingerprint": "c1b5bc3ca28d93eb",
+      "rule_id": "IAM-002",
+      "title": "IAM user has full administrator privileges",
+      "description": "The user has administrator access through an attached policy, an inline policy, or a group.",
+      "service": "IAM",
+      "category": "Excessive permissions",
+      "severity": "CRITICAL",
+      "base_severity": "HIGH",
+      "risk_score": 90,
+      "resource_id": "arn:aws:iam::123456789012:user/legacy-admin",
+      "resource_type": "iam_user",
+      "resource_name": "legacy-admin",
+      "region": null,
+      "account_id": "123456789012",
+      "source": "mock",
+      "summary": "User holds full administrator privileges",
+      "evidence": {
+        "admin_via": [
+          {
+            "policy": "full-access",
+            "source": "inline"
+          }
+        ],
+        "is_admin": true,
+        "console_without_mfa": true
+      },
+      "impact": "Long-lived administrator credentials are the most valuable target for attackers. Compromise of this user is compromise of the whole account.",
+      "remediation": {
+        "summary": "Remove standing administrator access; use roles with temporary credentials.",
+        "steps": [
+          "Confirm the user truly needs administrator access.",
+          "Replace with scoped permissions or role-based, time-limited admin access (IAM Identity Center / assume-role with MFA).",
+          "Detach the administrator policy or remove the user from the admin group."
+        ],
+        "cli_example": "aws iam detach-user-policy --user-name legacy-admin --policy-arn arn:aws:iam::aws:policy/AdministratorAccess",
+        "verification": "Rescan: the finding should disappear.",
+        "automated": false
+      },
+      "references": [
+        {
+          "title": "Security best practices in IAM",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"
+        }
+      ],
+      "benchmarks": [
+        "CIS AWS Foundations Benchmark v1.4 1.16"
+      ],
+      "risk_adjustments": [
+        {
+          "reason": "Administrator can sign in to the console without MFA",
+          "delta": 1
+        }
+      ],
+      "status": "NEW",
+      "first_seen_at": "2026-11-04T08:52:26.215698Z",
+      "first_seen_scan_id": 1
+    },
+    {
+      "fingerprint": "9e3047994f13c4f6",
+      "rule_id": "IAM-003",
+      "title": "IAM console user has no MFA",
+      "description": "The user has a console password but no MFA device.",
+      "service": "IAM",
+      "category": "Authentication",
+      "severity": "CRITICAL",
+      "base_severity": "HIGH",
+      "risk_score": 90,
+      "resource_id": "arn:aws:iam::123456789012:user/alice.admin",
+      "resource_type": "iam_user",
+      "resource_name": "alice.admin",
+      "region": null,
+      "account_id": "123456789012",
+      "source": "mock",
+      "summary": "User can sign in to the console but has no MFA device",
+      "evidence": {
+        "password_enabled": true,
+        "mfa_enabled": false,
+        "is_admin": true
+      },
+      "impact": "A leaked or guessed password is enough to access the account. MFA blocks the large majority of credential-stuffing and phishing takeovers.",
+      "remediation": {
+        "summary": "Register an MFA device and enforce MFA with an IAM policy.",
+        "steps": [
+          "Have the user register a virtual or hardware MFA device.",
+          "Attach a policy that denies actions unless MFA is present.",
+          "Prefer IAM Identity Center with MFA instead of IAM users."
+        ],
+        "cli_example": "aws iam list-mfa-devices --user-name alice.admin",
+        "verification": "The list command should return a device; rescan to confirm.",
+        "automated": false
+      },
+      "references": [
+        {
+          "title": "Using MFA in AWS",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_mfa.html"
+        }
+      ],
+      "benchmarks": [
+        "CIS AWS Foundations Benchmark v1.4 1.10"
+      ],
+      "risk_adjustments": [
+        {
+          "reason": "Identity has administrator privileges",
+          "delta": 1
+        }
+      ],
+      "status": "NEW",
+      "first_seen_at": "2026-11-04T08:52:26.215698Z",
+      "first_seen_scan_id": 1
+    },
+    {
+      "fingerprint": "c7aa70190716712c",
+      "rule_id": "IAM-003",
+      "title": "IAM console user has no MFA",
+      "description": "The user has a console password but no MFA device.",
+      "service": "IAM",
+      "category": "Authentication",
+      "severity": "CRITICAL",
+      "base_severity": "HIGH",
+      "risk_score": 90,
+      "resource_id": "arn:aws:iam::123456789012:user/legacy-admin",
+      "resource_type": "iam_user",
+      "resource_name": "legacy-admin",
+      "region": null,
+      "account_id": "123456789012",
+      "source": "mock",
+      "summary": "User can sign in to the console but has no MFA device",
+      "evidence": {
+        "password_enabled": true,
+        "mfa_enabled": false,
+        "is_admin": true
+      },
+      "impact": "A leaked or guessed password is enough to access the account. MFA blocks the large majority of credential-stuffing and phishing takeovers.",
+      "remediation": {
+        "summary": "Register an MFA device and enforce MFA with an IAM policy.",
+        "steps": [
+          "Have the user register a virtual or hardware MFA device.",
+          "Attach a policy that denies actions unless MFA is present.",
+          "Prefer IAM Identity Center with MFA instead of IAM users."
+        ],
+        "cli_example": "aws iam list-mfa-devices --user-name legacy-admin",
+        "verification": "The list command should return a device; rescan to confirm.",
+        "automated": false
+      },
+      "references": [
+        {
+          "title": "Using MFA in AWS",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_mfa.html"
+        }
+      ],
+      "benchmarks": [
+        "CIS AWS Foundations Benchmark v1.4 1.10"
+      ],
+      "risk_adjustments": [
+        {
+          "reason": "Identity has administrator privileges",
+          "delta": 1
+        }
+      ],
+      "status": "NEW",
+      "first_seen_at": "2026-11-04T08:52:26.215698Z",
+      "first_seen_scan_id": 1
+    },
+    {
+      "fingerprint": "4dfc70c696ad3774",
+      "rule_id": "IAM-005",
+      "title": "Root user has no MFA",
+      "description": "MFA is not enabled for the AWS account root user.",
+      "service": "IAM",
+      "category": "Root account",
+      "severity": "CRITICAL",
+      "base_severity": "CRITICAL",
+      "risk_score": 90,
+      "resource_id": "arn:aws:iam::123456789012:root",
+      "resource_type": "aws_account",
+      "resource_name": "AWS account 123456789012",
+      "region": null,
+      "account_id": "123456789012",
+      "source": "mock",
+      "summary": "MFA is not enabled for the root user",
+      "evidence": {
+        "root_mfa_enabled": false
+      },
+      "impact": "The root user cannot be restricted by IAM policies. Without MFA, a leaked root password gives complete, irrevocable control of the account.",
+      "remediation": {
+        "summary": "Enable MFA (preferably hardware) on the root user.",
+        "steps": [
+          "Sign in as root and register a hardware or virtual MFA device.",
+          "Store recovery information securely and restrict who can use root."
+        ],
+        "cli_example": null,
+        "verification": "Check the IAM console security credentials page for the root user, then rescan.",
+        "automated": false
+      },
+      "references": [
+        {
+          "title": "Root user best practices",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/root-user-best-practices.html"
+        }
+      ],
+      "benchmarks": [
+        "CIS AWS Foundations Benchmark v1.4 1.5"
+      ],
+      "risk_adjustments": [],
+      "status": "NEW",
+      "first_seen_at": "2026-11-04T08:52:26.215698Z",
+      "first_seen_scan_id": 1
+    },
+    {
+      "fingerprint": "d0d5d45e0d385410",
+      "rule_id": "IAM-006",
+      "title": "Root user has access keys",
+      "description": "The root user has one or more access keys.",
+      "service": "IAM",
+      "category": "Root account",
+      "severity": "CRITICAL",
+      "base_severity": "CRITICAL",
+      "risk_score": 90,
+      "resource_id": "arn:aws:iam::123456789012:root",
+      "resource_type": "aws_account",
+      "resource_name": "AWS account 123456789012",
+      "region": null,
+      "account_id": "123456789012",
+      "source": "mock",
+      "summary": "The root user has access keys",
+      "evidence": {
+        "root_access_keys_present": true
+      },
+      "impact": "Root access keys grant unrestricted programmatic access and cannot be limited by policy. Leaked keys lead to total account takeover.",
+      "remediation": {
+        "summary": "Delete all root access keys.",
+        "steps": [
+          "Sign in as root, open Security credentials and delete every access key.",
+          "Use IAM roles or Identity Center for programmatic access."
+        ],
+        "cli_example": null,
+        "verification": "Rescan: AccountAccessKeysPresent should be 0.",
+        "automated": false
+      },
+      "references": [
+        {
+          "title": "Root user best practices",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/root-user-best-practices.html"
+        }
+      ],
+      "benchmarks": [
+        "CIS AWS Foundations Benchmark v1.4 1.4"
+      ],
+      "risk_adjustments": [],
+      "status": "NEW",
+      "first_seen_at": "2026-11-04T08:52:26.215698Z",
+      "first_seen_scan_id": 1
+    },
+    {
+      "fingerprint": "d8418996a06f39b2",
+      "rule_id": "NET-003",
+      "title": "Database port is open to the internet",
+      "description": "A security group allows a common database port (MySQL, PostgreSQL, SQL Server, MongoDB, Redis, etc.) from 0.0.0.0/0 or ::/0.",
+      "service": "EC2",
+      "category": "Network exposure",
+      "severity": "CRITICAL",
+      "base_severity": "CRITICAL",
+      "risk_score": 90,
+      "resource_id": "arn:aws:ec2:us-east-1:123456789012:security-group/sg-0a1b2c3d4e5f60003",
+      "resource_type": "security_group",
+      "resource_name": "db-sg",
+      "region": "us-east-1",
+      "account_id": "123456789012",
+      "source": "mock",
+      "summary": "Database port(s) reachable from the entire internet",
+      "evidence": {
+        "group_id": "sg-0a1b2c3d4e5f60003",
+        "vpc_id": "vpc-0abc123def4567890",
+        "in_use": true,
+        "offending_rules": [
+          {
+            "protocol": "tcp",
+            "port_range": "3306",
+            "exposed": [
+              "3306 (MySQL/MariaDB)"
+            ],
+            "sources": [
+              "0.0.0.0/0"
+            ]
+          },
+          {
+            "protocol": "tcp",
+            "port_range": "5432",
+            "exposed": [
+              "5432 (PostgreSQL)"
+            ],
+            "sources": [
+              "0.0.0.0/0"
+            ]
+          }
+        ]
+      },
+      "impact": "Directly reachable databases are exploited for data theft, ransomware and destruction. Many databases ship with weak defaults or no authentication.",
+      "remediation": {
+        "summary": "Remove public access; allow only application security groups.",
+        "steps": [
+          "Delete the world-open rule.",
+          "Reference the application's security group as the source instead of a CIDR.",
+          "Place databases in private subnets."
+        ],
+        "cli_example": "aws ec2 revoke-security-group-ingress --group-id sg-0a1b2c3d4e5f60003 --region us-east-1 --ip-permissions 'IpProtocol=tcp,FromPort=3306,ToPort=3306,IpRanges=[{CidrIp=0.0.0.0/0}]'",
+        "verification": "Rescan: the rule should no longer be world-open.",
+        "automated": false
+      },
+      "references": [
+        {
+          "title": "Security group rules",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html"
+        }
+      ],
+      "benchmarks": [],
+      "risk_adjustments": [],
+      "status": "NEW",
+      "first_seen_at": "2026-11-04T08:52:26.215698Z",
+      "first_seen_scan_id": 1
+    },
+    {
+      "fingerprint": "ef7de1f4ea13904f",
+      "rule_id": "S3-001",
+      "title": "S3 bucket is publicly accessible",
+      "description": "The bucket grants access to everyone through its bucket policy (Principal '*') or ACL (AllUsers) and no Block Public Access setting prevents it.",
+      "service": "S3",
+      "category": "Data exposure",
+      "severity": "CRITICAL",
+      "base_severity": "CRITICAL",
+      "risk_score": 90,
+      "resource_id": "arn:aws:s3:::acme-customer-exports",
+      "resource_type": "s3_bucket",
+      "resource_name": "acme-customer-exports",
+      "region": "us-east-1",
+      "account_id": "123456789012",
+      "source": "mock",
+      "summary": "Bucket is publicly accessible via its bucket policy",
+      "evidence": {
+        "public_via_policy": true,
+        "public_via_acl": false,
+        "public_write": false,
+        "public_access_block": {
+          "block_public_acls": false,
+          "ignore_public_acls": false,
+          "block_public_policy": false,
+          "restrict_public_buckets": false
+        },
+        "policy_statements": [
+          {
+            "sid": "PublicRead",
+            "actions": [
+              "s3:GetObject"
+            ],
+            "resources": [
+              "arn:aws:s3:::acme-customer-exports/*"
+            ],
+            "has_condition": false,
+            "write": false
+          }
+        ],
+        "acl_grants": []
+      },
+      "impact": "Anyone on the internet can read (and possibly write) objects without authenticating. Public buckets are a leading cause of cloud data breaches, regulatory violations and reputational damage.",
+      "remediation": {
+        "summary": "Block public access and remove the public grants, then review who accessed the data.",
+        "steps": [
+          "Confirm with the bucket owner that the data is not meant to be public.",
+          "Enable all four S3 Block Public Access settings on the bucket (and at account level).",
+          "Remove or restrict bucket policy statements that use Principal '*' and ACL grants to AllUsers.",
+          "If the data must be shared, use CloudFront with Origin Access Control or pre-signed URLs.",
+          "Review S3 server access logs and CloudTrail data events for unauthorized downloads."
+        ],
+        "cli_example": "aws s3api put-public-access-block --bucket acme-customer-exports --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true",
+        "verification": "Rescan: the finding should disappear. Also run 'aws s3api get-public-access-block --bucket acme-customer-exports' and confirm all four values are true.",
+        "automated": false
+      },
+      "references": [
+        {
+          "title": "Blocking public access to your S3 storage",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html"
+        }
+      ],
+      "benchmarks": [
+        "CIS AWS Foundations Benchmark v1.4 2.1.5"
+      ],
+      "risk_adjustments": [
+        {
+          "reason": "Bucket is tagged data-classification=confidential",
+          "delta": 1
+        }
+      ],
+      "status": "NEW",
+      "first_seen_at": "2026-11-04T08:52:26.215698Z",
+      "first_seen_scan_id": 1
+    },
+    {
+      "fingerprint": "615e36cf04e2b90d",
+      "rule_id": "S3-001",
+      "title": "S3 bucket is publicly accessible",
+      "description": "The bucket grants access to everyone through its bucket policy (Principal '*') or ACL (AllUsers) and no Block Public Access setting prevents it.",
+      "service": "S3",
+      "category": "Data exposure",
+      "severity": "CRITICAL",
+      "base_severity": "CRITICAL",
+      "risk_score": 90,
+      "resource_id": "arn:aws:s3:::acme-public-assets",
+      "resource_type": "s3_bucket",
+      "resource_name": "acme-public-assets",
+      "region": "us-east-1",
+      "account_id": "123456789012",
+      "source": "mock",
+      "summary": "Bucket is publicly accessible via its ACL",
+      "evidence": {
+        "public_via_policy": false,
+        "public_via_acl": true,
+        "public_write": false,
+        "public_access_block": {
+          "block_public_acls": false,
+          "ignore_public_acls": false,
+          "block_public_policy": false,
+          "restrict_public_buckets": false
+        },
+        "policy_statements": [],
+        "acl_grants": [
+          {
+            "grantee": "AllUsers",
+            "permission": "READ"
+          }
+        ]
+      },
+      "impact": "Anyone on the internet can read (and possibly write) objects without authenticating. Public buckets are a leading cause of cloud data breaches, regulatory violations and reputational damage.",
+      "remediation": {
+        "summary": "Block public access and remove the public grants, then review who accessed the data.",
+        "steps": [
+          "Confirm with the bucket owner that the data is not meant to be public.",
+          "Enable all four S3 Block Public Access settings on the bucket (and at account level).",
+          "Remove or restrict bucket policy statements that use Principal '*' and ACL grants to AllUsers.",
+          "If the data must be shared, use CloudFront with Origin Access Control or pre-signed URLs.",
+          "Review S3 server access logs and CloudTrail data events for unauthorized downloads."
+        ],
+        "cli_example": "aws s3api put-public-access-block --bucket acme-public-assets --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true",
+        "verification": "Rescan: the finding should disappear. Also run 'aws s3api get-public-access-block --bucket acme-public-assets' and confirm all four values are true.",
+        "automated": false
+      },
+      "references": [
+        {
+          "title": "Blocking public access to your S3 storage",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html"
+        }
+      ],
+      "benchmarks": [
+        "CIS AWS Foundations Benchmark v1.4 2.1.5"
+      ],
+      "risk_adjustments": [],
+      "status": "NEW",
+      "first_seen_at": "2026-11-04T08:52:26.215698Z",
+      "first_seen_scan_id": 1
+    },
+    {
+      "fingerprint": "c2181873b3d720cb",
+      "rule_id": "S3-002",
+      "title": "S3 Block Public Access is not fully enabled",
+      "description": "One or more of the four Block Public Access settings is off for the bucket, and the account-level setting does not cover it.",
+      "service": "S3",
+      "category": "Data exposure",
+      "severity": "CRITICAL",
+      "base_severity": "HIGH",
+      "risk_score": 90,
+      "resource_id": "arn:aws:s3:::acme-customer-exports",
+      "resource_type": "s3_bucket",
+      "resource_name": "acme-customer-exports",
+      "region": "us-east-1",
+      "account_id": "123456789012",
+      "source": "mock",
+      "summary": "S3 Block Public Access is only partially enabled on this bucket and not fully enabled at account level",
+      "evidence": {
+        "public_access_block": {
+          "block_public_acls": false,
+          "ignore_public_acls": false,
+          "block_public_policy": false,
+          "restrict_public_buckets": false
+        },
+        "missing_settings": [
+          "block_public_acls",
+          "ignore_public_acls",
+          "block_public_policy",
+          "restrict_public_buckets"
+        ],
+        "account_level_block_public_access": "not fully enabled"
+      },
+      "impact": "Without Block Public Access, a single mistaken ACL or policy change can expose the bucket to the internet. It is the guard rail that prevents accidental public exposure.",
+      "remediation": {
+        "summary": "Enable all four Block Public Access settings (preferably at account level).",
+        "steps": [
+          "Enable Block Public Access at the account level so every bucket is covered.",
+          "Enable all four settings on this bucket as a second layer.",
+          "Document any bucket that must be public and review it regularly."
+        ],
+        "cli_example": "aws s3api put-public-access-block --bucket acme-customer-exports --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true",
+        "verification": "Rescan: the finding should disappear.",
+        "automated": false
+      },
+      "references": [
+        {
+          "title": "Blocking public access to your S3 storage",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html"
+        }
+      ],
+      "benchmarks": [
+        "CIS AWS Foundations Benchmark v1.4 2.1.5"
+      ],
+      "risk_adjustments": [
+        {
+          "reason": "Bucket is tagged data-classification=confidential",
+          "delta": 1
+        }
+      ],
+      "status": "NEW",
+      "first_seen_at": "2026-11-04T08:52:26.215698Z",
+      "first_seen_scan_id": 1
+    },
+    {
+      "fingerprint": "af01651104574755",
+      "rule_id": "IAM-001",
+      "title": "IAM policy grants full administrator access (Action * on Resource *)",
+      "description": "A customer-managed policy contains an Allow statement with Action '*' and Resource '*'.",
+      "service": "IAM",
+      "category": "Excessive permissions",
+      "severity": "HIGH",
+      "base_severity": "HIGH",
+      "risk_score": 70,
+      "resource_id": "arn:aws:iam::123456789012:policy/ci-wildcard-policy",
+      "resource_type": "iam_policy",
+      "resource_name": "ci-wildcard-policy",
+      "region": null,
+      "account_id": "123456789012",
+      "source": "mock",
+      "summary": "Customer-managed policy allows Action '*' on Resource '*'",
+      "evidence": {
+        "admin_statements": [
+          {
+            "Effect": "Allow",
+            "Action": "*",
+            "Resource": "*"
+          }
+        ],
+        "attachment_count": 1,
+        "is_aws_managed": false
+      },
+      "impact": "Any identity with this policy can do anything in the account, including disabling logging, reading all data and creating new credentials. A stolen key becomes full account compromise.",
+      "remediation": {
+        "summary": "Replace the wildcard policy with least-privilege permissions.",
+        "steps": [
+          "Identify which users, groups and roles use the policy.",
+          "Use IAM Access Analyzer policy generation or last-accessed data to build a least-privilege policy.",
+          "Attach the new policy, detach this one, then delete it."
+        ],
+        "cli_example": "aws iam list-entities-for-policy --policy-arn arn:aws:iam::123456789012:policy/ci-wildcard-policy",
+        "verification": "Rescan: the policy should no longer be flagged. Confirm applications still work.",
+        "automated": false
+      },
+      "references": [
+        {
+          "title": "Security best practices in IAM",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"
+        }
+      ],
+      "benchmarks": [
+        "CIS AWS Foundations Benchmark v1.4 1.16"
+      ],
+      "risk_adjustments": [],
+      "status": "NEW",
+      "first_seen_at": "2026-11-04T08:52:26.215698Z",
+      "first_seen_scan_id": 1
+    },
+    {
+      "fingerprint": "a3374e28b2c1be5e",
+      "rule_id": "IAM-002",
+      "title": "IAM user has full administrator privileges",
+      "description": "The user has administrator access through an attached policy, an inline policy, or a group.",
+      "service": "IAM",
+      "category": "Excessive permissions",
+      "severity": "HIGH",
+      "base_severity": "HIGH",
+      "risk_score": 70,
+      "resource_id": "arn:aws:iam::123456789012:user/bob.devops",
+      "resource_type": "iam_user",
+      "resource_name": "bob.devops",
+      "region": null,
+      "account_id": "123456789012",
+      "source": "mock",
+      "summary": "User holds full administrator privileges",
+      "evidence": {
+        "admin_via": [
+          {
+            "policy": "AdministratorAccess",
+            "source": "group:PowerAdmins"
+          }
+        ],
+        "is_admin": true,
+        "console_without_mfa": false
+      },
+      "impact": "Long-lived administrator credentials are the most valuable target for attackers. Compromise of this user is compromise of the whole account.",
+      "remediation": {
+        "summary": "Remove standing administrator access; use roles with temporary credentials.",
+        "steps": [
+          "Confirm the user truly needs administrator access.",
+          "Replace with scoped permissions or role-based, time-limited admin access (IAM Identity Center / assume-role with MFA).",
+          "Detach the administrator policy or remove the user from the admin group."
+        ],
+        "cli_example": "aws iam detach-user-policy --user-name bob.devops --policy-arn arn:aws:iam::aws:policy/AdministratorAccess",
+        "verification": "Rescan: the finding should disappear.",
+        "automated": false
+      },
+      "references": [
+        {
+          "title": "Security best practices in IAM",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"
+        }
+      ],
+      "benchmarks": [
+        "CIS AWS Foundations Benchmark v1.4 1.16"
+      ],
+      "risk_adjustments": [],
+      "status": "NEW",
+      "first_seen_at": "2026-11-04T08:52:26.215698Z",
+      "first_seen_scan_id": 1
+    },
+    {
+      "fingerprint": "2f622d9d10f900ac",
+      "rule_id": "IAM-002",
+      "title": "IAM user has full administrator privileges",
+      "description": "The user has administrator access through an attached policy, an inline policy, or a group.",
+      "service": "IAM",
+      "category": "Excessive permissions",
+      "severity": "HIGH",
+      "base_severity": "HIGH",
+      "risk_score": 70,
+      "resource_id": "arn:aws:iam::123456789012:user/ci-deployer",
+      "resource_type": "iam_user",
+      "resource_name": "ci-deployer",
+      "region": null,
+      "account_id": "123456789012",
+      "source": "mock",
+      "summary": "User holds full administrator privileges",
+      "evidence": {
+        "admin_via": [
+          {
+            "policy": "ci-wildcard-policy",
+            "source": "attached"
+          }
+        ],
+        "is_admin": true,
+        "console_without_mfa": false
+      },
+      "impact": "Long-lived administrator credentials are the most valuable target for attackers. Compromise of this user is compromise of the whole account.",
+      "remediation": {
+        "summary": "Remove standing administrator access; use roles with temporary credentials.",
+        "steps": [
+          "Confirm the user truly needs administrator access.",
+          "Replace with scoped permissions or role-based, time-limited admin access (IAM Identity Center / assume-role with MFA).",
+          "Detach the administrator policy or remove the user from the admin group."
+        ],
+        "cli_example": "aws iam detach-user-policy --user-name ci-deployer --policy-arn arn:aws:iam::aws:policy/AdministratorAccess",
+        "verification": "Rescan: the finding should disappear.",
+        "automated": false
+      },
+      "references": [
+        {
+          "title": "Security best practices in IAM",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"
+        }
+      ],
+      "benchmarks": [
+        "CIS AWS Foundations Benchmark v1.4 1.16"
+      ],
+      "risk_adjustments": [],
+      "status": "NEW",
+      "first_seen_at": "2026-11-04T08:52:26.215698Z",
+      "first_seen_scan_id": 1
+    },
+    {
+      "fingerprint": "2e39566b958fbc97",
+      "rule_id": "IAM-004",
+      "title": "IAM access key is older than the rotation limit",
+      "description": "An active access key is older than the allowed maximum age (default 90 days).",
+      "service": "IAM",
+      "category": "Credential hygiene",
+      "severity": "HIGH",
+      "base_severity": "MEDIUM",
+      "risk_score": 70,
+      "resource_id": "arn:aws:iam::123456789012:user/alice.admin",
+      "resource_type": "iam_user",
+      "resource_name": "alice.admin",
+      "region": null,
+      "account_id": "123456789012",
+      "source": "mock",
+      "summary": "1 active access key(s) older than 90 days",
+      "evidence": {
+        "old_keys": [
+          {
+            "access_key_id": "MOCKACCESSALICE0001",
+            "age_days": 400,
+            "last_used_at": "2026-11-01T08:52:24.447495+00:00"
+          }
+        ],
+        "max_age_days": 90,
+        "is_admin": true
+      },
+      "impact": "Old keys are more likely to have been copied into scripts, repositories or laptops. The longer a key lives the larger its exposure window.",
+      "remediation": {
+        "summary": "Rotate or delete the old access key.",
+        "steps": [
+          "Create a new key and update the application.",
+          "Confirm the new key works, then deactivate and delete the old key.",
+          "Prefer IAM roles or short-lived credentials over long-lived keys."
+        ],
+        "cli_example": "aws iam update-access-key --user-name alice.admin --access-key-id MOCKACCESSALICE0001 --status Inactive",
+        "verification": "Rescan: the old key should no longer be listed as active.",
+        "automated": false
+      },
+      "references": [
+        {
+          "title": "Managing access keys",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html"
+        }
+      ],
+      "benchmarks": [
+        "CIS AWS Foundations Benchmark v1.4 1.14"
+      ],
+      "risk_adjustments": [
+        {
+          "reason": "Identity has administrator privileges",
+          "delta": 1
+        }
+      ],
+      "status": "NEW",
+      "first_seen_at": "2026-11-04T08:52:26.215698Z",
+      "first_seen_scan_id": 1
+    },
+    {
+      "fingerprint": "1439d6f480b721da",
+      "rule_id": "IAM-004",
+      "title": "IAM access key is older than the rotation limit",
+      "description": "An active access key is older than the allowed maximum age (default 90 days).",
+      "service": "IAM",
+      "category": "Credential hygiene",
+      "severity": "HIGH",
+      "base_severity": "MEDIUM",
+      "risk_score": 70,
+      "resource_id": "arn:aws:iam::123456789012:user/bob.devops",
+      "resource_type": "iam_user",
+      "resource_name": "bob.devops",
+      "region": null,
+      "account_id": "123456789012",
+      "source": "mock",
+      "summary": "1 active access key(s) older than 90 days",
+      "evidence": {
+        "old_keys": [
+          {
+            "access_key_id": "MOCKACCESSBOB000002",
+            "age_days": 150,
+            "last_used_at": "2026-11-01T08:52:24.447495+00:00"
+          }
+        ],
+        "max_age_days": 90,
+        "is_admin": true
+      },
+      "impact": "Old keys are more likely to have been copied into scripts, repositories or laptops. The longer a key lives the larger its exposure window.",
+      "remediation": {
+        "summary": "Rotate or delete the old access key.",
+        "steps": [
+          "Create a new key and update the application.",
+          "Confirm the new key works, then deactivate and delete the old key.",
+          "Prefer IAM roles or short-lived credentials over long-lived keys."
+        ],
+        "cli_example": "aws iam update-access-key --user-name bob.devops --access-key-id MOCKACCESSBOB000002 --status Inactive",
+        "verification": "Rescan: the old key should no longer be listed as active.",
+        "automated": false
+      },
+      "references": [
+        {
+          "title": "Managing access keys",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html"
+        }
+      ],
+      "benchmarks": [
+        "CIS AWS Foundations Benchmark v1.4 1.14"
+      ],
+      "risk_adjustments": [
+        {
+          "reason": "Identity has administrator privileges",
+          "delta": 1
+        }
+      ],
+      "status": "NEW",
+      "first_seen_at": "2026-11-04T08:52:26.215698Z",
+      "first_seen_scan_id": 1
+    },
+    {
+      "fingerprint": "172365c34ccbb436",
+      "rule_id": "IAM-004",
+      "title": "IAM access key is older than the rotation limit",
+      "description": "An active access key is older than the allowed maximum age (default 90 days).",
+      "service": "IAM",
+      "category": "Credential hygiene",
+      "severity": "HIGH",
+      "base_severity": "MEDIUM",
+      "risk_score": 70,
+      "resource_id": "arn:aws:iam::123456789012:user/ci-deployer",
+      "resource_type": "iam_user",
+      "resource_name": "ci-deployer",
+      "region": null,
+      "account_id": "123456789012",
+      "source": "mock",
+      "summary": "1 active access key(s) older than 90 days",
+      "evidence": {
+        "old_keys": [
+          {
+            "access_key_id": "MOCKACCESSCI00000003",
+            "age_days": 200,
+            "last_used_at": "2026-11-01T08:52:24.447495+00:00"
+          }
+        ],
+        "max_age_days": 90,
+        "is_admin": true
+      },
+      "impact": "Old keys are more likely to have been copied into scripts, repositories or laptops. The longer a key lives the larger its exposure window.",
+      "remediation": {
+        "summary": "Rotate or delete the old access key.",
+        "steps": [
+          "Create a new key and update the application.",
+          "Confirm the new key works, then deactivate and delete the old key.",
+          "Prefer IAM roles or short-lived credentials over long-lived keys."
+        ],
+        "cli_example": "aws iam update-access-key --user-name ci-deployer --access-key-id MOCKACCESSCI00000003 --status Inactive",
+        "verification": "Rescan: the old key should no longer be listed as active.",
+        "automated": false
+      },
+      "references": [
+        {
+          "title": "Managing access keys",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html"
+        }
+      ],
+      "benchmarks": [
+        "CIS AWS Foundations Benchmark v1.4 1.14"
+      ],
+      "risk_adjustments": [
+        {
+          "reason": "Identity has administrator privileges",
+          "delta": 1
+        }
+      ],
+      "status": "NEW",
+      "first_seen_at": "2026-11-04T08:52:26.215698Z",
+      "first_seen_scan_id": 1
+    },
+    {
+      "fingerprint": "aa4f8b6e3f5eab28",
+      "rule_id": "LOG-001",
+      "title": "CloudTrail is not logging",
+      "description": "No CloudTrail trail exists or none is actively logging.",
+      "service": "CloudTrail",
+      "category": "Logging and monitoring",
+      "severity": "HIGH",
+      "base_severity": "HIGH",
+      "risk_score": 70,
+      "resource_id": "arn:aws:iam::123456789012:root",
+      "resource_type": "aws_account",
+      "resource_name": "AWS account 123456789012",
+      "region": null,
+      "account_id": "123456789012",
+      "source": "mock",
+      "summary": "No CloudTrail trail is actively logging",
+      "evidence": {
+        "trail_count": 1,
+        "logging_trail_count": 0
+      },
+      "impact": "Without CloudTrail there is no record of API activity, so intrusions cannot be detected or investigated and compliance evidence is missing.",
+      "remediation": {
+        "summary": "Create or start a multi-region trail delivering to a protected S3 bucket.",
+        "steps": [
+          "Create a multi-region trail with log file validation.",
+          "Deliver to a dedicated, encrypted bucket with restricted access.",
+          "Start logging if a trail exists but is stopped."
+        ],
+        "cli_example": "aws cloudtrail start-logging --name main-trail",
+        "verification": "Run 'aws cloudtrail get-trail-status --name main-trail' and confirm IsLogging is true, then rescan.",
+        "automated": false
+      },
+      "references": [
+        {
+          "title": "Creating a trail",
+          "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-create-and-update-a-trail.html"
+        }
+      ],
+      "benchmarks": [
+        "CIS AWS Foundations Benchmark v1.4 3.1"
+      ],
+      "risk_adjustments": [],
+      "status": "NEW",
+      "first_seen_at": "2026-11-04T08:52:26.215698Z",
+      "first_seen_scan_id": 1
+    },
+    {
+      "fingerprint": "c7f4bfb71d2532f5",
+      "rule_id": "NET-001",
+      "title": "SSH (port 22) is open to the internet",
+      "description": "A security group allows inbound TCP 22 from 0.0.0.0/0 or ::/0.",
+      "service": "EC2",
+      "category": "Network exposure",
+      "severity": "HIGH",
+      "base_severity": "HIGH",
+      "risk_score": 70,
+      "resource_id": "arn:aws:ec2:us-east-1:123456789012:security-group/sg-0a1b2c3d4e5f60001",
+      "resource_type": "security_group",
+      "resource_name": "web-sg",
+      "region": "us-east-1",
+      "account_id": "123456789012",
+      "source": "mock",
+      "summary": "SSH (22) reachable from the entire internet",
+      "evidence": {
+        "group_id": "sg-0a1b2c3d4e5f60001",
+        "vpc_id": "vpc-0abc123def4567890",
+        "in_use": true,
+        "offending_rules": [
+          {
+            "protocol": "tcp",
+            "port_range": "22",
+            "exposed": [
+              "22 (SSH)"
+            ],
+            "sources": [
+              "0.0.0.0/0"
+            ]
+          }
+        ]
+      },
+      "impact": "Internet-wide SSH is continuously scanned and brute-forced. A weak key or an unpatched SSH daemon leads directly to host compromise.",
+      "remediation": {
+        "summary": "Restrict SSH to known IP ranges or remove it in favour of AWS Systems Manager Session Manager.",
+        "steps": [
+          "Replace 0.0.0.0/0 with a specific admin CIDR or a VPN range.",
+          "Better: use Session Manager and remove the SSH rule entirely."
+        ],
+        "cli_example": "aws ec2 revoke-security-group-ingress --group-id sg-0a1b2c3d4e5f60001 --region us-east-1 --ip-permissions 'IpProtocol=tcp,FromPort=22,ToPort=22,IpRanges=[{CidrIp=0.0.0.0/0}]'",
+        "verification": "Rescan: the rule should no longer be world-open.",
+        "automated": false
+      },
+      "references": [
+        {
+          "title": "Security group rules",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html"
+        }
+      ],
+      "benchmarks": [
+        "CIS AWS Foundations Benchmark v1.4 5.2"
+      ],
+      "risk_adjustments": [],
+      "status": "NEW",
+      "first_seen_at": "2026-11-04T08:52:26.215698Z",
+      "first_seen_scan_id": 1
+    },
+    {
+      "fingerprint": "57c75c132cb276b9",
+      "rule_id": "NET-002",
+      "title": "RDP (port 3389) is open to the internet",
+      "description": "A security group allows inbound TCP 3389 from 0.0.0.0/0 or ::/0.",
+      "service": "EC2",
+      "category": "Network exposure",
+      "severity": "HIGH",
+      "base_severity": "HIGH",
+      "risk_score": 70,
+      "resource_id": "arn:aws:ec2:us-east-1:123456789012:security-group/sg-0a1b2c3d4e5f60002",
+      "resource_type": "security_group",
+      "resource_name": "windows-sg",
+      "region": "us-east-1",
+      "account_id": "123456789012",
+      "source": "mock",
+      "summary": "RDP (3389) reachable from the entire internet",
+      "evidence": {
+        "group_id": "sg-0a1b2c3d4e5f60002",
+        "vpc_id": "vpc-0abc123def4567890",
+        "in_use": true,
+        "offending_rules": [
+          {
+            "protocol": "tcp",
+            "port_range": "3389",
+            "exposed": [
+              "3389 (RDP)"
+            ],
+            "sources": [
+              "0.0.0.0/0",
+              "::/0"
+            ]
+          }
+        ]
+      },
+      "impact": "Exposed RDP is a primary ransomware entry point and is attacked constantly with credential stuffing and exploits.",
+      "remediation": {
+        "summary": "Restrict RDP to a VPN/bastion or use Session Manager / Fleet Manager.",
+        "steps": [
+          "Remove the world-open RDP rule.",
+          "Allow RDP only from a trusted CIDR or through a bastion/VPN."
+        ],
+        "cli_example": "aws ec2 revoke-security-group-ingress --group-id sg-0a1b2c3d4e5f60002 --region us-east-1 --ip-permissions 'IpProtocol=tcp,FromPort=3389,ToPort=3389,IpRanges=[{CidrIp=0.0.0.0/0}]'",
+        "verification": "Rescan: the rule should no longer be world-open.",
+        "automated": false
+      },
+      "references": [
+        {
+          "title": "Security group rules",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html"
+        }
+      ],
+      "benchmarks": [
+        "CIS AWS Foundations Benchmark v1.4 5.2"
+      ],
+      "risk_adjustments": [],
+      "status": "NEW",
+      "first_seen_at": "2026-11-04T08:52:26.215698Z",
+      "first_seen_scan_id": 1
+    },
+    {
+      "fingerprint": "a55fbebb40694fa7",
+      "rule_id": "NET-004",
+      "title": "All ports and protocols are open to the internet",
+      "description": "A security group allows all inbound traffic from 0.0.0.0/0 or ::/0.",
+      "service": "EC2",
+      "category": "Network exposure",
+      "severity": "HIGH",
+      "base_severity": "CRITICAL",
+      "risk_score": 70,
+      "resource_id": "arn:aws:ec2:us-east-1:123456789012:security-group/sg-0a1b2c3d4e5f60004",
+      "resource_type": "security_group",
+      "resource_name": "debug-all",
+      "region": "us-east-1",
+      "account_id": "123456789012",
+      "source": "mock",
+      "summary": "All ports/protocols are open to the entire internet",
+      "evidence": {
+        "group_id": "sg-0a1b2c3d4e5f60004",
+        "vpc_id": "vpc-0abc123def4567890",
+        "in_use": false,
+        "offending_rules": [
+          {
+            "protocol": "-1",
+            "port_range": "all",
+            "sources": [
+              "0.0.0.0/0"
+            ]
+          }
+        ]
+      },
+      "impact": "Every service on attached instances is reachable by anyone, so any vulnerable or misconfigured service can be exploited.",
+      "remediation": {
+        "summary": "Delete the allow-all rule and open only required ports to required sources.",
+        "steps": [
+          "Remove the all-traffic rule.",
+          "Add specific rules for the ports the workload needs."
+        ],
+        "cli_example": "aws ec2 revoke-security-group-ingress --group-id sg-0a1b2c3d4e5f60004 --region us-east-1 --ip-permissions 'IpProtocol=-1,IpRanges=[{CidrIp=0.0.0.0/0}]'",
+        "verification": "Rescan: the rule should no longer be world-open.",
+        "automated": false
+      },
+      "references": [
+        {
+          "title": "Security group rules",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html"
+        }
+      ],
+      "benchmarks": [
+        "CIS AWS Foundations Benchmark v1.4 5.2"
+      ],
+      "risk_adjustments": [
+        {
+          "reason": "Security group is not attached to any network interface",
+          "delta": -1
+        }
+      ],
+      "status": "NEW",
+      "first_seen_at": "2026-11-04T08:52:26.215698Z",
+      "first_seen_scan_id": 1
+    },
+    {
+      "fingerprint": "6027c51b93e7f8a9",
+      "rule_id": "NET-005",
+      "title": "Legacy or administrative service port is open to the internet",
+      "description": "A security group exposes FTP, Telnet, SMB, NFS, VNC, WinRM, Docker API, Kubelet or similar ports to the internet.",
+      "service": "EC2",
+      "category": "Network exposure",
+      "severity": "HIGH",
+      "base_severity": "HIGH",
+      "risk_score": 70,
+      "resource_id": "arn:aws:ec2:us-east-1:123456789012:security-group/sg-0a1b2c3d4e5f60005",
+      "resource_type": "security_group",
+      "resource_name": "legacy-ftp",
+      "region": "us-east-1",
+      "account_id": "123456789012",
+      "source": "mock",
+      "summary": "Legacy/administrative service port(s) reachable from the entire internet",
+      "evidence": {
+        "group_id": "sg-0a1b2c3d4e5f60005",
+        "vpc_id": "vpc-0abc123def4567890",
+        "in_use": true,
+        "offending_rules": [
+          {
+            "protocol": "tcp",
+            "port_range": "21",
+            "exposed": [
+              "21 (FTP)"
+            ],
+            "sources": [
+              "0.0.0.0/0"
+            ]
+          },
+          {
+            "protocol": "tcp",
+            "port_range": "23",
+            "exposed": [
+              "23 (Telnet)"
+            ],
+            "sources": [
+              "0.0.0.0/0"
+            ]
+          }
+        ]
+      },
+      "impact": "These protocols are often unencrypted, weakly authenticated or administrative, and are common initial-access vectors.",
+      "remediation": {
+        "summary": "Close the port or restrict it to trusted networks.",
+        "steps": [
+          "Remove the world-open rule.",
+          "Replace legacy protocols with secure alternatives (SFTP, SSM, etc.)."
+        ],
+        "cli_example": "aws ec2 revoke-security-group-ingress --group-id sg-0a1b2c3d4e5f60005 --region us-east-1 --ip-permissions 'IpProtocol=tcp,FromPort=21,ToPort=21,IpRanges=[{CidrIp=0.0.0.0/0}]'",
+        "verification": "Rescan: the rule should no longer be world-open.",
+        "automated": false
+      },
+      "references": [
+        {
+          "title": "Security group rules",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html"
+        }
+      ],
+      "benchmarks": [],
+      "risk_adjustments": [],
+      "status": "NEW",
+      "first_seen_at": "2026-11-04T08:52:26.215698Z",
+      "first_seen_scan_id": 1
+    },
+    {
+      "fingerprint": "3fa1d86c76eb22d0",
+      "rule_id": "S3-002",
+      "title": "S3 Block Public Access is not fully enabled",
+      "description": "One or more of the four Block Public Access settings is off for the bucket, and the account-level setting does not cover it.",
+      "service": "S3",
+      "category": "Data exposure",
+      "severity": "HIGH",
+      "base_severity": "HIGH",
+      "risk_score": 70,
+      "resource_id": "arn:aws:s3:::acme-public-assets",
+      "resource_type": "s3_bucket",
+      "resource_name": "acme-public-assets",
+      "region": "us-east-1",
+      "account_id": "123456789012",
+      "source": "mock",
+      "summary": "S3 Block Public Access is not configured on this bucket and not fully enabled at account level",
+      "evidence": {
+        "public_access_block": {
+          "block_public_acls": false,
+          "ignore_public_acls": false,
+          "block_public_policy": false,
+          "restrict_public_buckets": false
+        },
+        "missing_settings": [
+          "block_public_acls",
+          "ignore_public_acls",
+          "block_public_policy",
+          "restrict_public_buckets"
+        ],
+        "account_level_block_public_access": "not fully enabled"
+      },
+      "impact": "Without Block Public Access, a single mistaken ACL or policy change can expose the bucket to the internet. It is the guard rail that prevents accidental public exposure.",
+      "remediation": {
+        "summary": "Enable all four Block Public Access settings (preferably at account level).",
+        "steps": [
+          "Enable Block Public Access at the account level so every bucket is covered.",
+          "Enable all four settings on this bucket as a second layer.",
+          "Document any bucket that must be public and review it regularly."
+        ],
+        "cli_example": "aws s3api put-public-access-block --bucket acme-public-assets --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true",
+        "verification": "Rescan: the finding should disappear.",
+        "automated": false
+      },
+      "references": [
+        {
+          "title": "Blocking public access to your S3 storage",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html"
+        }
+      ],
+      "benchmarks": [
+        "CIS AWS Foundations Benchmark v1.4 2.1.5"
+      ],
+      "risk_adjustments": [],
+      "status": "NEW",
+      "first_seen_at": "2026-11-04T08:52:26.215698Z",
+      "first_seen_scan_id": 1
+    },
+    {
+      "fingerprint": "60152a3b7f0c7ea7",
+      "rule_id": "S3-003",
+      "title": "S3 bucket has no default encryption",
+      "description": "No default server-side encryption configuration was found for the bucket.",
+      "service": "S3",
+      "category": "Data protection",
+      "severity": "HIGH",
+      "base_severity": "MEDIUM",
+      "risk_score": 70,
+      "resource_id": "arn:aws:s3:::acme-customer-exports",
+      "resource_type": "s3_bucket",
+      "resource_name": "acme-customer-exports",
+      "region": "us-east-1",
+      "account_id": "123456789012",
+      "source": "mock",
+      "summary": "No default server-side encryption configuration was found",
+      "evidence": {
+        "encryption_configured": false
+      },
+      "impact": "Objects written without encryption are stored in plaintext on disk, which weakens defence-in-depth and may violate compliance requirements. (AWS now encrypts new objects with SSE-S3 by default, but an explicit configuration is still required for audits and for KMS.)",
+      "remediation": {
+        "summary": "Configure default encryption (SSE-S3 or SSE-KMS).",
+        "steps": [
+          "Enable default encryption with SSE-KMS for sensitive data, or SSE-S3 otherwise.",
+          "Re-encrypt existing objects if required by policy (e.g. S3 Batch Operations copy)."
+        ],
+        "cli_example": "aws s3api put-bucket-encryption --bucket acme-customer-exports --server-side-encryption-configuration '{\"Rules\":[{\"ApplyServerSideEncryptionByDefault\":{\"SSEAlgorithm\":\"aws:kms\"}}]}'",
+        "verification": "Rescan: the finding should disappear.",
+        "automated": false
+      },
+      "references": [
+        {
+          "title": "Setting default bucket encryption",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/default-bucket-encryption.html"
+        }
+      ],
+      "benchmarks": [
+        "CIS AWS Foundations Benchmark v1.4 2.1.1"
+      ],
+      "risk_adjustments": [
+        {
+          "reason": "Bucket is tagged data-classification=confidential",
+          "delta": 1
+        }
+      ],
+      "status": "NEW",
+      "first_seen_at": "2026-11-04T08:52:26.215698Z",
+      "first_seen_scan_id": 1
+    },
+    {
+      "fingerprint": "3d3ceb6a51be39e4",
+      "rule_id": "IAM-007",
+      "title": "Root user was used recently",
+      "description": "The root user signed in or used a key within the configured window (default 30 days).",
+      "service": "IAM",
+      "category": "Root account",
+      "severity": "MEDIUM",
+      "base_severity": "MEDIUM",
+      "risk_score": 45,
+      "resource_id": "arn:aws:iam::123456789012:root",
+      "resource_type": "aws_account",
+      "resource_name": "AWS account 123456789012",
+      "region": null,
+      "account_id": "123456789012",
+      "source": "mock",
+      "summary": "The root user was used 10 day(s) ago",
+      "evidence": {
+        "root_last_used_at": "2026-10-25T08:52:24.447495+00:00",
+        "days_since_last_use": 10,
+        "window_days": 30
+      },
+      "impact": "Day-to-day use of root bypasses least privilege and is a strong signal of poor operational practice or of account misuse.",
+      "remediation": {
+        "summary": "Stop using root for routine tasks and investigate recent root activity.",
+        "steps": [
+          "Review CloudTrail for recent root activity and confirm it was legitimate.",
+          "Create IAM roles/users for daily work and reserve root for the few tasks that require it."
+        ],
+        "cli_example": null,
+        "verification": "Rescan after the window has passed without root use.",
+        "automated": false
+      },
+      "references": [
+        {
+          "title": "Root user best practices",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/root-user-best-practices.html"
+        }
+      ],
+      "benchmarks": [
+        "CIS AWS Foundations Benchmark v1.4 1.7"
+      ],
+      "risk_adjustments": [],
+      "status": "NEW",
+      "first_seen_at": "2026-11-04T08:52:26.215698Z",
+      "first_seen_scan_id": 1
+    },
+    {
+      "fingerprint": "7a7947f18da423a3",
+      "rule_id": "IAM-008",
+      "title": "Too many IAM users have administrator access",
+      "description": "The number of users with administrator access exceeds the threshold (default 3).",
+      "service": "IAM",
+      "category": "Excessive permissions",
+      "severity": "MEDIUM",
+      "base_severity": "MEDIUM",
+      "risk_score": 45,
+      "resource_id": "arn:aws:iam::123456789012:root",
+      "resource_type": "aws_account",
+      "resource_name": "AWS account 123456789012",
+      "region": null,
+      "account_id": "123456789012",
+      "source": "mock",
+      "summary": "4 IAM users have administrator access (threshold 3)",
+      "evidence": {
+        "admin_user_count": 4,
+        "threshold": 3,
+        "admin_users": [
+          "alice.admin",
+          "bob.devops",
+          "ci-deployer",
+          "legacy-admin"
+        ]
+      },
+      "impact": "Every administrator is another high-value credential to protect. Large admin populations increase breach likelihood and blast radius.",
+      "remediation": {
+        "summary": "Reduce the number of administrators.",
+        "steps": [
+          "Review each administrator and remove access that is not required.",
+          "Move to role-based, time-limited elevation."
+        ],
+        "cli_example": null,
+        "verification": "Rescan: the administrator count should be at or below the threshold.",
+        "automated": false
+      },
+      "references": [
+        {
+          "title": "Security best practices in IAM",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"
+        }
+      ],
+      "benchmarks": [
+        "CIS AWS Foundations Benchmark v1.4 1.16"
+      ],
+      "risk_adjustments": [],
+      "status": "NEW",
+      "first_seen_at": "2026-11-04T08:52:26.215698Z",
+      "first_seen_scan_id": 1
+    },
+    {
+      "fingerprint": "bcc2b01fa125de76",
+      "rule_id": "NET-006",
+      "title": "Default security group allows inbound traffic from IP ranges",
+      "description": "The VPC default security group has inbound rules that allow IP ranges.",
+      "service": "EC2",
+      "category": "Network exposure",
+      "severity": "MEDIUM",
+      "base_severity": "MEDIUM",
+      "risk_score": 45,
+      "resource_id": "arn:aws:ec2:us-east-1:123456789012:security-group/sg-0a1b2c3d4e5f60006",
+      "resource_type": "security_group",
+      "resource_name": "default",
+      "region": "us-east-1",
+      "account_id": "123456789012",
+      "source": "mock",
+      "summary": "Default security group allows inbound traffic from IP ranges",
+      "evidence": {
+        "group_id": "sg-0a1b2c3d4e5f60006",
+        "vpc_id": "vpc-0abc123def4567890",
+        "open_rules": [
+          {
+            "protocol": "tcp",
+            "port_range": "8080",
+            "sources": [
+              "0.0.0.0/0"
+            ]
+          }
+        ]
+      },
+      "impact": "Resources launched without an explicit group fall into the default group and silently inherit its rules.",
+      "remediation": {
+        "summary": "Remove all rules from the default security group.",
+        "steps": [
+          "Delete all inbound rules from the default group.",
+          "Use purpose-built security groups for workloads."
+        ],
+        "cli_example": "aws ec2 revoke-security-group-ingress --group-id sg-0a1b2c3d4e5f60006 --region us-east-1 --ip-permissions 'IpProtocol=tcp,FromPort=8080,ToPort=8080,IpRanges=[{CidrIp=0.0.0.0/0}]'",
+        "verification": "Rescan: the default group should have no IP-range rules.",
+        "automated": false
+      },
+      "references": [
+        {
+          "title": "Default security groups",
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html"
+        }
+      ],
+      "benchmarks": [
+        "CIS AWS Foundations Benchmark v1.4 5.3"
+      ],
+      "risk_adjustments": [],
+      "status": "NEW",
+      "first_seen_at": "2026-11-04T08:52:26.215698Z",
+      "first_seen_scan_id": 1
+    },
+    {
+      "fingerprint": "dbdf36325d83b459",
+      "rule_id": "S3-004",
+      "title": "S3 bucket versioning is not enabled",
+      "description": "Versioning is disabled or suspended on the bucket.",
+      "service": "S3",
+      "category": "Resilience",
+      "severity": "MEDIUM",
+      "base_severity": "LOW",
+      "risk_score": 45,
+      "resource_id": "arn:aws:s3:::acme-customer-exports",
+      "resource_type": "s3_bucket",
+      "resource_name": "acme-customer-exports",
+      "region": "us-east-1",
+      "account_id": "123456789012",
+      "source": "mock",
+      "summary": "Bucket versioning is disabled",
+      "evidence": {
+        "versioning_status": "Disabled"
+      },
+      "impact": "Accidental or malicious deletes and overwrites cannot be undone, and ransomware-style destruction of data is harder to recover from.",
+      "remediation": {
+        "summary": "Enable versioning (and consider MFA Delete for critical buckets).",
+        "steps": [
+          "Enable versioning on the bucket.",
+          "Add lifecycle rules to expire old versions and control cost."
+        ],
+        "cli_example": "aws s3api put-bucket-versioning --bucket acme-customer-exports --versioning-configuration Status=Enabled",
+        "verification": "Run 'aws s3api get-bucket-versioning --bucket acme-customer-exports' and confirm Status is Enabled, then rescan.",
+        "automated": false
+      },
+      "references": [
+        {
+          "title": "Using versioning in S3 buckets",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Versioning.html"
+        }
+      ],
+      "benchmarks": [
+        "CIS AWS Foundations Benchmark v1.4 2.1.3"
+      ],
+      "risk_adjustments": [
+        {
+          "reason": "Bucket is tagged data-classification=confidential",
+          "delta": 1
+        }
+      ],
+      "status": "NEW",
+      "first_seen_at": "2026-11-04T08:52:26.215698Z",
+      "first_seen_scan_id": 1
+    },
+    {
+      "fingerprint": "e5d1ed638752c54b",
+      "rule_id": "S3-005",
+      "title": "S3 server access logging is disabled",
+      "description": "Server access logging is not enabled for the bucket.",
+      "service": "S3",
+      "category": "Logging",
+      "severity": "MEDIUM",
+      "base_severity": "LOW",
+      "risk_score": 45,
+      "resource_id": "arn:aws:s3:::acme-customer-exports",
+      "resource_type": "s3_bucket",
+      "resource_name": "acme-customer-exports",
+      "region": "us-east-1",
+      "account_id": "123456789012",
+      "source": "mock",
+      "summary": "Server access logging is disabled",
+      "evidence": {
+        "logging_enabled": false
+      },
+      "impact": "Without access logs, investigators cannot tell who accessed objects, which hampers incident response and compliance evidence.",
+      "remediation": {
+        "summary": "Enable server access logging to a dedicated, protected log bucket.",
+        "steps": [
+          "Create a separate log bucket with Block Public Access and encryption.",
+          "Enable server access logging on this bucket targeting the log bucket."
+        ],
+        "cli_example": "aws s3api put-bucket-logging --bucket acme-customer-exports --bucket-logging-status '{\"LoggingEnabled\":{\"TargetBucket\":\"<log-bucket>\",\"TargetPrefix\":\"acme-customer-exports/\"}}'",
+        "verification": "Rescan: the finding should disappear.",
+        "automated": false
+      },
+      "references": [
+        {
+          "title": "Logging requests with server access logging",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/ServerLogs.html"
+        }
+      ],
+      "benchmarks": [
+        "CIS AWS Foundations Benchmark v1.4 2.1.1"
+      ],
+      "risk_adjustments": [
+        {
+          "reason": "Bucket is tagged data-classification=confidential",
+          "delta": 1
+        }
+      ],
+      "status": "NEW",
+      "first_seen_at": "2026-11-04T08:52:26.215698Z",
+      "first_seen_scan_id": 1
+    },
+    {
+      "fingerprint": "94b10b69d90f2031",
+      "rule_id": "IAM-009",
+      "title": "Permissions are attached directly to an IAM user",
+      "description": "The user has managed or inline policies attached directly instead of through groups or roles.",
+      "service": "IAM",
+      "category": "Governance",
+      "severity": "LOW",
+      "base_severity": "LOW",
+      "risk_score": 20,
+      "resource_id": "arn:aws:iam::123456789012:user/alice.admin",
+      "resource_type": "iam_user",
+      "resource_name": "alice.admin",
+      "region": null,
+      "account_id": "123456789012",
+      "source": "mock",
+      "summary": "Permissions are attached directly to the user instead of through a group or role",
+      "evidence": {
+        "directly_attached_policies": [
+          "AdministratorAccess"
+        ]
+      },
+      "impact": "Per-user permissions are hard to audit and tend to accumulate, causing privilege creep.",
+      "remediation": {
+        "summary": "Move permissions to groups or roles.",
+        "steps": [
+          "Create a group representing the job function and attach the policy there.",
+          "Add the user to the group and remove the direct attachment."
+        ],
+        "cli_example": "aws iam list-attached-user-policies --user-name alice.admin",
+        "verification": "Rescan: the finding should disappear.",
+        "automated": false
+      },
+      "references": [
+        {
+          "title": "Security best practices in IAM",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"
+        }
+      ],
+      "benchmarks": [
+        "CIS AWS Foundations Benchmark v1.4 1.15"
+      ],
+      "risk_adjustments": [],
+      "status": "NEW",
+      "first_seen_at": "2026-11-04T08:52:26.215698Z",
+      "first_seen_scan_id": 1
+    },
+    {
+      "fingerprint": "302653b63231b1e8",
+      "rule_id": "IAM-009",
+      "title": "Permissions are attached directly to an IAM user",
+      "description": "The user has managed or inline policies attached directly instead of through groups or roles.",
+      "service": "IAM",
+      "category": "Governance",
+      "severity": "LOW",
+      "base_severity": "LOW",
+      "risk_score": 20,
+      "resource_id": "arn:aws:iam::123456789012:user/ci-deployer",
+      "resource_type": "iam_user",
+      "resource_name": "ci-deployer",
+      "region": null,
+      "account_id": "123456789012",
+      "source": "mock",
+      "summary": "Permissions are attached directly to the user instead of through a group or role",
+      "evidence": {
+        "directly_attached_policies": [
+          "ci-wildcard-policy"
+        ]
+      },
+      "impact": "Per-user permissions are hard to audit and tend to accumulate, causing privilege creep.",
+      "remediation": {
+        "summary": "Move permissions to groups or roles.",
+        "steps": [
+          "Create a group representing the job function and attach the policy there.",
+          "Add the user to the group and remove the direct attachment."
+        ],
+        "cli_example": "aws iam list-attached-user-policies --user-name ci-deployer",
+        "verification": "Rescan: the finding should disappear.",
+        "automated": false
+      },
+      "references": [
+        {
+          "title": "Security best practices in IAM",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"
+        }
+      ],
+      "benchmarks": [
+        "CIS AWS Foundations Benchmark v1.4 1.15"
+      ],
+      "risk_adjustments": [],
+      "status": "NEW",
+      "first_seen_at": "2026-11-04T08:52:26.215698Z",
+      "first_seen_scan_id": 1
+    },
+    {
+      "fingerprint": "af169e14649e02b4",
+      "rule_id": "IAM-009",
+      "title": "Permissions are attached directly to an IAM user",
+      "description": "The user has managed or inline policies attached directly instead of through groups or roles.",
+      "service": "IAM",
+      "category": "Governance",
+      "severity": "LOW",
+      "base_severity": "LOW",
+      "risk_score": 20,
+      "resource_id": "arn:aws:iam::123456789012:user/legacy-admin",
+      "resource_type": "iam_user",
+      "resource_name": "legacy-admin",
+      "region": null,
+      "account_id": "123456789012",
+      "source": "mock",
+      "summary": "Permissions are attached directly to the user instead of through a group or role",
+      "evidence": {
+        "directly_attached_policies": [
+          "full-access"
+        ]
+      },
+      "impact": "Per-user permissions are hard to audit and tend to accumulate, causing privilege creep.",
+      "remediation": {
+        "summary": "Move permissions to groups or roles.",
+        "steps": [
+          "Create a group representing the job function and attach the policy there.",
+          "Add the user to the group and remove the direct attachment."
+        ],
+        "cli_example": "aws iam list-attached-user-policies --user-name legacy-admin",
+        "verification": "Rescan: the finding should disappear.",
+        "automated": false
+      },
+      "references": [
+        {
+          "title": "Security best practices in IAM",
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"
+        }
+      ],
+      "benchmarks": [
+        "CIS AWS Foundations Benchmark v1.4 1.15"
+      ],
+      "risk_adjustments": [],
+      "status": "NEW",
+      "first_seen_at": "2026-11-04T08:52:26.215698Z",
+      "first_seen_scan_id": 1
+    },
+    {
+      "fingerprint": "72c79e6a700c97e9",
+      "rule_id": "S3-004",
+      "title": "S3 bucket versioning is not enabled",
+      "description": "Versioning is disabled or suspended on the bucket.",
+      "service": "S3",
+      "category": "Resilience",
+      "severity": "LOW",
+      "base_severity": "LOW",
+      "risk_score": 20,
+      "resource_id": "arn:aws:s3:::acme-app-logs",
+      "resource_type": "s3_bucket",
+      "resource_name": "acme-app-logs",
+      "region": "us-east-1",
+      "account_id": "123456789012",
+      "source": "mock",
+      "summary": "Bucket versioning is suspended",
+      "evidence": {
+        "versioning_status": "Suspended"
+      },
+      "impact": "Accidental or malicious deletes and overwrites cannot be undone, and ransomware-style destruction of data is harder to recover from.",
+      "remediation": {
+        "summary": "Enable versioning (and consider MFA Delete for critical buckets).",
+        "steps": [
+          "Enable versioning on the bucket.",
+          "Add lifecycle rules to expire old versions and control cost."
+        ],
+        "cli_example": "aws s3api put-bucket-versioning --bucket acme-app-logs --versioning-configuration Status=Enabled",
+        "verification": "Run 'aws s3api get-bucket-versioning --bucket acme-app-logs' and confirm Status is Enabled, then rescan.",
+        "automated": false
+      },
+      "references": [
+        {
+          "title": "Using versioning in S3 buckets",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Versioning.html"
+        }
+      ],
+      "benchmarks": [
+        "CIS AWS Foundations Benchmark v1.4 2.1.3"
+      ],
+      "risk_adjustments": [],
+      "status": "NEW",
+      "first_seen_at": "2026-11-04T08:52:26.215698Z",
+      "first_seen_scan_id": 1
+    },
+    {
+      "fingerprint": "90702af44a54e4da",
+      "rule_id": "S3-005",
+      "title": "S3 server access logging is disabled",
+      "description": "Server access logging is not enabled for the bucket.",
+      "service": "S3",
+      "category": "Logging",
+      "severity": "LOW",
+      "base_severity": "LOW",
+      "risk_score": 20,
+      "resource_id": "arn:aws:s3:::acme-app-logs",
+      "resource_type": "s3_bucket",
+      "resource_name": "acme-app-logs",
+      "region": "us-east-1",
+      "account_id": "123456789012",
+      "source": "mock",
+      "summary": "Server access logging is disabled",
+      "evidence": {
+        "logging_enabled": false
+      },
+      "impact": "Without access logs, investigators cannot tell who accessed objects, which hampers incident response and compliance evidence.",
+      "remediation": {
+        "summary": "Enable server access logging to a dedicated, protected log bucket.",
+        "steps": [
+          "Create a separate log bucket with Block Public Access and encryption.",
+          "Enable server access logging on this bucket targeting the log bucket."
+        ],
+        "cli_example": "aws s3api put-bucket-logging --bucket acme-app-logs --bucket-logging-status '{\"LoggingEnabled\":{\"TargetBucket\":\"<log-bucket>\",\"TargetPrefix\":\"acme-app-logs/\"}}'",
+        "verification": "Rescan: the finding should disappear.",
+        "automated": false
+      },
+      "references": [
+        {
+          "title": "Logging requests with server access logging",
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/ServerLogs.html"
+        }
+      ],
+      "benchmarks": [
+        "CIS AWS Foundations Benchmark v1.4 2.1.1"
+      ],
+      "risk_adjustments": [],
+      "status": "NEW",
+      "first_seen_at": "2026-11-04T08:52:26.215698Z",
+      "first_seen_scan_id": 1
+    }
+  ],
+  "resolved": [],
+  "unverified": [],
+  "resources": [
+    {
+      "provider": "aws",
+      "resource_id": "arn:aws:iam::123456789012:root",
+      "name": "AWS account 123456789012",
+      "region": null,
+      "account_id": "123456789012",
+      "tags": {},
+      "resource_type": "aws_account",
+      "root_mfa_enabled": false,
+      "root_access_keys_present": true,
+      "root_last_used_at": "2026-10-25T08:52:24.447495Z",
+      "root_credential_report_available": true,
+      "s3_account_public_access_block": null,
+      "s3_account_pab_known": true,
+      "cloudtrail_collected": true
+    },
+    {
+      "provider": "aws",
+      "resource_id": "arn:aws:s3:::acme-customer-exports",
+      "name": "acme-customer-exports",
+      "region": "us-east-1",
+      "account_id": "123456789012",
+      "tags": {
+        "data-classification": "confidential",
+        "team": "data"
+      },
+      "resource_type": "s3_bucket",
+      "creation_date": "2024-08-26T08:52:24.447495Z",
+      "public_access_block": {
+        "block_public_acls": false,
+        "ignore_public_acls": false,
+        "block_public_policy": false,
+        "restrict_public_buckets": false
+      },
+      "public_access_block_known": true,
+      "policy_allows_public": true,
+      "public_policy_statements": [
+        {
+          "sid": "PublicRead",
+          "actions": [
+            "s3:GetObject"
+          ],
+          "resources": [
+            "arn:aws:s3:::acme-customer-exports/*"
+          ],
+          "has_condition": false,
+          "write": false
+        }
+      ],
+      "acl_public_grants": [],
+      "acl_known": true,
+      "encryption_enabled": false,
+      "encryption_algorithm": null,
+      "kms_key_id": null,
+      "versioning_status": "Disabled",
+      "logging_enabled": false
+    },
+    {
+      "provider": "aws",
+      "resource_id": "arn:aws:s3:::acme-public-assets",
+      "name": "acme-public-assets",
+      "region": "us-east-1",
+      "account_id": "123456789012",
+      "tags": {
+        "team": "web"
+      },
+      "resource_type": "s3_bucket",
+      "creation_date": "2024-08-26T08:52:24.447495Z",
+      "public_access_block": null,
+      "public_access_block_known": true,
+      "policy_allows_public": false,
+      "public_policy_statements": [],
+      "acl_public_grants": [
+        {
+          "grantee": "AllUsers",
+          "permission": "READ"
+        }
+      ],
+      "acl_known": true,
+      "encryption_enabled": true,
+      "encryption_algorithm": "AES256",
+      "kms_key_id": null,
+      "versioning_status": "Enabled",
+      "logging_enabled": true
+    },
+    {
+      "provider": "aws",
+      "resource_id": "arn:aws:s3:::acme-app-logs",
+      "name": "acme-app-logs",
+      "region": "us-east-1",
+      "account_id": "123456789012",
+      "tags": {},
+      "resource_type": "s3_bucket",
+      "creation_date": "2024-08-26T08:52:24.447495Z",
+      "public_access_block": {
+        "block_public_acls": true,
+        "ignore_public_acls": true,
+        "block_public_policy": true,
+        "restrict_public_buckets": true
+      },
+      "public_access_block_known": true,
+      "policy_allows_public": false,
+      "public_policy_statements": [],
+      "acl_public_grants": [],
+      "acl_known": true,
+      "encryption_enabled": true,
+      "encryption_algorithm": "AES256",
+      "kms_key_id": null,
+      "versioning_status": "Suspended",
+      "logging_enabled": false
+    },
+    {
+      "provider": "aws",
+      "resource_id": "arn:aws:s3:::acme-secure-data",
+      "name": "acme-secure-data",
+      "region": "us-east-1",
+      "account_id": "123456789012",
+      "tags": {
+        "data-classification": "restricted"
+      },
+      "resource_type": "s3_bucket",
+      "creation_date": "2024-08-26T08:52:24.447495Z",
+      "public_access_block": {
+        "block_public_acls": true,
+        "ignore_public_acls": true,
+        "block_public_policy": true,
+        "restrict_public_buckets": true
+      },
+      "public_access_block_known": true,
+      "policy_allows_public": false,
+      "public_policy_statements": [],
+      "acl_public_grants": [],
+      "acl_known": true,
+      "encryption_enabled": true,
+      "encryption_algorithm": "aws:kms",
+      "kms_key_id": "arn:aws:kms:us-east-1:123456789012:key/1111aaaa-22bb-33cc-44dd-5555eeee6666",
+      "versioning_status": "Enabled",
+      "logging_enabled": true
+    },
+    {
+      "provider": "aws",
+      "resource_id": "arn:aws:iam::123456789012:policy/ci-wildcard-policy",
+      "name": "ci-wildcard-policy",
+      "region": null,
+      "account_id": "123456789012",
+      "tags": {},
+      "resource_type": "iam_policy",
+      "arn": "arn:aws:iam::123456789012:policy/ci-wildcard-policy",
+      "attachment_count": 1,
+      "is_aws_managed": false,
+      "document": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Effect": "Allow",
+            "Action": "*",
+            "Resource": "*"
+          }
+        ]
+      }
+    },
+    {
+      "provider": "aws",
+      "resource_id": "arn:aws:iam::123456789012:policy/readonly-analytics",
+      "name": "readonly-analytics",
+      "region": null,
+      "account_id": "123456789012",
+      "tags": {},
+      "resource_type": "iam_policy",
+      "arn": "arn:aws:iam::123456789012:policy/readonly-analytics",
+      "attachment_count": 1,
+      "is_aws_managed": false,
+      "document": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Effect": "Allow",
+            "Action": [
+              "athena:Get*",
+              "s3:GetObject"
+            ],
+            "Resource": "*"
+          }
+        ]
+      }
+    },
+    {
+      "provider": "aws",
+      "resource_id": "arn:aws:iam::123456789012:user/alice.admin",
+      "name": "alice.admin",
+      "region": null,
+      "account_id": "123456789012",
+      "tags": {
+        "team": "platform"
+      },
+      "resource_type": "iam_user",
+      "user_id": "AIDAEXAMPLEALICEX",
+      "created_at": "2024-05-18T08:52:24.447495Z",
+      "password_enabled": true,
+      "password_last_used": null,
+      "mfa_enabled": false,
+      "access_keys": [
+        {
+          "access_key_id": "MOCKACCESSALICE0001",
+          "status": "Active",
+          "created_at": "2025-09-30T08:52:24.447495Z",
+          "last_used_at": "2026-11-01T08:52:24.447495Z",
+          "last_used_service": "s3"
+        }
+      ],
+      "groups": [],
+      "policy_grants": [
+        {
+          "policy_name": "AdministratorAccess",
+          "policy_arn": "arn:aws:iam::aws:policy/AdministratorAccess",
+          "source": "attached",
+          "is_admin": true,
+          "document_available": true
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_id": "arn:aws:iam::123456789012:user/bob.devops",
+      "name": "bob.devops",
+      "region": null,
+      "account_id": "123456789012",
+      "tags": {},
+      "resource_type": "iam_user",
+      "user_id": "AIDAEXAMPLEBOBXDE",
+      "created_at": "2024-05-18T08:52:24.447495Z",
+      "password_enabled": true,
+      "password_last_used": null,
+      "mfa_enabled": true,
+      "access_keys": [
+        {
+          "access_key_id": "MOCKACCESSBOB000002",
+          "status": "Active",
+          "created_at": "2026-06-07T08:52:24.447495Z",
+          "last_used_at": "2026-11-01T08:52:24.447495Z",
+          "last_used_service": "s3"
+        }
+      ],
+      "groups": [
+        "PowerAdmins"
+      ],
+      "policy_grants": [
+        {
+          "policy_name": "AdministratorAccess",
+          "policy_arn": "arn:aws:iam::aws:policy/AdministratorAccess",
+          "source": "group:PowerAdmins",
+          "is_admin": true,
+          "document_available": true
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_id": "arn:aws:iam::123456789012:user/ci-deployer",
+      "name": "ci-deployer",
+      "region": null,
+      "account_id": "123456789012",
+      "tags": {},
+      "resource_type": "iam_user",
+      "user_id": "AIDAEXAMPLECI-DEP",
+      "created_at": "2024-05-18T08:52:24.447495Z",
+      "password_enabled": false,
+      "password_last_used": null,
+      "mfa_enabled": false,
+      "access_keys": [
+        {
+          "access_key_id": "MOCKACCESSCI00000003",
+          "status": "Active",
+          "created_at": "2026-04-18T08:52:24.447495Z",
+          "last_used_at": "2026-11-01T08:52:24.447495Z",
+          "last_used_service": "s3"
+        }
+      ],
+      "groups": [],
+      "policy_grants": [
+        {
+          "policy_name": "ci-wildcard-policy",
+          "policy_arn": "arn:aws:iam::123456789012:policy/ci-wildcard-policy",
+          "source": "attached",
+          "is_admin": true,
+          "document_available": true
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_id": "arn:aws:iam::123456789012:user/carol.analyst",
+      "name": "carol.analyst",
+      "region": null,
+      "account_id": "123456789012",
+      "tags": {},
+      "resource_type": "iam_user",
+      "user_id": "AIDAEXAMPLECAROLX",
+      "created_at": "2024-05-18T08:52:24.447495Z",
+      "password_enabled": true,
+      "password_last_used": null,
+      "mfa_enabled": true,
+      "access_keys": [
+        {
+          "access_key_id": "MOCKACCESSCAROL0004",
+          "status": "Active",
+          "created_at": "2026-10-15T08:52:24.447495Z",
+          "last_used_at": "2026-11-01T08:52:24.447495Z",
+          "last_used_service": "s3"
+        }
+      ],
+      "groups": [
+        "Analysts"
+      ],
+      "policy_grants": [
+        {
+          "policy_name": "ReadOnlyAccess",
+          "policy_arn": "arn:aws:iam::aws:policy/ReadOnlyAccess",
+          "source": "group:Analysts",
+          "is_admin": false,
+          "document_available": true
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_id": "arn:aws:iam::123456789012:user/legacy-admin",
+      "name": "legacy-admin",
+      "region": null,
+      "account_id": "123456789012",
+      "tags": {},
+      "resource_type": "iam_user",
+      "user_id": "AIDAEXAMPLELEGACY",
+      "created_at": "2024-05-18T08:52:24.447495Z",
+      "password_enabled": true,
+      "password_last_used": null,
+      "mfa_enabled": false,
+      "access_keys": [],
+      "groups": [],
+      "policy_grants": [
+        {
+          "policy_name": "full-access",
+          "policy_arn": null,
+          "source": "inline",
+          "is_admin": true,
+          "document_available": true
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_id": "arn:aws:ec2:us-east-1:123456789012:security-group/sg-0a1b2c3d4e5f60001",
+      "name": "web-sg",
+      "region": "us-east-1",
+      "account_id": "123456789012",
+      "tags": {},
+      "resource_type": "security_group",
+      "group_id": "sg-0a1b2c3d4e5f60001",
+      "vpc_id": "vpc-0abc123def4567890",
+      "description": "web-sg security group",
+      "is_default": false,
+      "in_use": true,
+      "ingress": [
+        {
+          "protocol": "tcp",
+          "from_port": 22,
+          "to_port": 22,
+          "ipv4_cidrs": [
+            "0.0.0.0/0"
+          ],
+          "ipv6_cidrs": [],
+          "referenced_groups": []
+        },
+        {
+          "protocol": "tcp",
+          "from_port": 80,
+          "to_port": 80,
+          "ipv4_cidrs": [
+            "0.0.0.0/0"
+          ],
+          "ipv6_cidrs": [],
+          "referenced_groups": []
+        },
+        {
+          "protocol": "tcp",
+          "from_port": 443,
+          "to_port": 443,
+          "ipv4_cidrs": [
+            "0.0.0.0/0"
+          ],
+          "ipv6_cidrs": [],
+          "referenced_groups": []
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_id": "arn:aws:ec2:us-east-1:123456789012:security-group/sg-0a1b2c3d4e5f60002",
+      "name": "windows-sg",
+      "region": "us-east-1",
+      "account_id": "123456789012",
+      "tags": {},
+      "resource_type": "security_group",
+      "group_id": "sg-0a1b2c3d4e5f60002",
+      "vpc_id": "vpc-0abc123def4567890",
+      "description": "windows-sg security group",
+      "is_default": false,
+      "in_use": true,
+      "ingress": [
+        {
+          "protocol": "tcp",
+          "from_port": 3389,
+          "to_port": 3389,
+          "ipv4_cidrs": [
+            "0.0.0.0/0"
+          ],
+          "ipv6_cidrs": [
+            "::/0"
+          ],
+          "referenced_groups": []
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_id": "arn:aws:ec2:us-east-1:123456789012:security-group/sg-0a1b2c3d4e5f60003",
+      "name": "db-sg",
+      "region": "us-east-1",
+      "account_id": "123456789012",
+      "tags": {},
+      "resource_type": "security_group",
+      "group_id": "sg-0a1b2c3d4e5f60003",
+      "vpc_id": "vpc-0abc123def4567890",
+      "description": "db-sg security group",
+      "is_default": false,
+      "in_use": true,
+      "ingress": [
+        {
+          "protocol": "tcp",
+          "from_port": 3306,
+          "to_port": 3306,
+          "ipv4_cidrs": [
+            "0.0.0.0/0"
+          ],
+          "ipv6_cidrs": [],
+          "referenced_groups": []
+        },
+        {
+          "protocol": "tcp",
+          "from_port": 5432,
+          "to_port": 5432,
+          "ipv4_cidrs": [
+            "0.0.0.0/0"
+          ],
+          "ipv6_cidrs": [],
+          "referenced_groups": []
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_id": "arn:aws:ec2:us-east-1:123456789012:security-group/sg-0a1b2c3d4e5f60004",
+      "name": "debug-all",
+      "region": "us-east-1",
+      "account_id": "123456789012",
+      "tags": {},
+      "resource_type": "security_group",
+      "group_id": "sg-0a1b2c3d4e5f60004",
+      "vpc_id": "vpc-0abc123def4567890",
+      "description": "debug-all security group",
+      "is_default": false,
+      "in_use": false,
+      "ingress": [
+        {
+          "protocol": "-1",
+          "from_port": null,
+          "to_port": null,
+          "ipv4_cidrs": [
+            "0.0.0.0/0"
+          ],
+          "ipv6_cidrs": [],
+          "referenced_groups": []
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_id": "arn:aws:ec2:us-east-1:123456789012:security-group/sg-0a1b2c3d4e5f60005",
+      "name": "legacy-ftp",
+      "region": "us-east-1",
+      "account_id": "123456789012",
+      "tags": {},
+      "resource_type": "security_group",
+      "group_id": "sg-0a1b2c3d4e5f60005",
+      "vpc_id": "vpc-0abc123def4567890",
+      "description": "legacy-ftp security group",
+      "is_default": false,
+      "in_use": true,
+      "ingress": [
+        {
+          "protocol": "tcp",
+          "from_port": 21,
+          "to_port": 21,
+          "ipv4_cidrs": [
+            "0.0.0.0/0"
+          ],
+          "ipv6_cidrs": [],
+          "referenced_groups": []
+        },
+        {
+          "protocol": "tcp",
+          "from_port": 23,
+          "to_port": 23,
+          "ipv4_cidrs": [
+            "0.0.0.0/0"
+          ],
+          "ipv6_cidrs": [],
+          "referenced_groups": []
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_id": "arn:aws:ec2:us-east-1:123456789012:security-group/sg-0a1b2c3d4e5f60006",
+      "name": "default",
+      "region": "us-east-1",
+      "account_id": "123456789012",
+      "tags": {},
+      "resource_type": "security_group",
+      "group_id": "sg-0a1b2c3d4e5f60006",
+      "vpc_id": "vpc-0abc123def4567890",
+      "description": "default security group",
+      "is_default": true,
+      "in_use": true,
+      "ingress": [
+        {
+          "protocol": "tcp",
+          "from_port": 8080,
+          "to_port": 8080,
+          "ipv4_cidrs": [
+            "0.0.0.0/0"
+          ],
+          "ipv6_cidrs": [],
+          "referenced_groups": []
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_id": "arn:aws:ec2:us-east-1:123456789012:security-group/sg-0a1b2c3d4e5f60007",
+      "name": "app-internal",
+      "region": "us-east-1",
+      "account_id": "123456789012",
+      "tags": {},
+      "resource_type": "security_group",
+      "group_id": "sg-0a1b2c3d4e5f60007",
+      "vpc_id": "vpc-0abc123def4567890",
+      "description": "app-internal security group",
+      "is_default": false,
+      "in_use": true,
+      "ingress": [
+        {
+          "protocol": "tcp",
+          "from_port": 8080,
+          "to_port": 8080,
+          "ipv4_cidrs": [],
+          "ipv6_cidrs": [],
+          "referenced_groups": [
+            "sg-0a1b2c3d4e5f60001"
+          ]
+        },
+        {
+          "protocol": "tcp",
+          "from_port": 22,
+          "to_port": 22,
+          "ipv4_cidrs": [
+            "10.0.0.0/8"
+          ],
+          "ipv6_cidrs": [],
+          "referenced_groups": []
+        }
+      ]
+    },
+    {
+      "provider": "aws",
+      "resource_id": "arn:aws:cloudtrail:us-east-1:123456789012:trail/main-trail",
+      "name": "main-trail",
+      "region": "us-east-1",
+      "account_id": "123456789012",
+      "tags": {},
+      "resource_type": "cloudtrail_trail",
+      "home_region": "us-east-1",
+      "is_multi_region": false,
+      "is_organization_trail": false,
+      "is_logging": false,
+      "log_file_validation_enabled": false,
+      "s3_bucket": "acme-cloudtrail-logs",
+      "latest_delivery_error": null
+    }
+  ]
+}

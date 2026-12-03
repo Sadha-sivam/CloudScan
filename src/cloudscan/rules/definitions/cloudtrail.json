@@ -1,0 +1,116 @@
+[
+  {
+    "id": "LOG-001",
+    "title": "CloudTrail is not logging",
+    "description": "No CloudTrail trail exists or none is actively logging.",
+    "service": "CloudTrail",
+    "category": "Logging and monitoring",
+    "severity": "HIGH",
+    "provider": "aws",
+    "resource_type": "aws_account",
+    "check": "cloudtrail_disabled",
+    "params": {},
+    "evidence_requirements": [
+      "List of trails",
+      "IsLogging status"
+    ],
+    "impact": "Without CloudTrail there is no record of API activity, so intrusions cannot be detected or investigated and compliance evidence is missing.",
+    "remediation": {
+      "summary": "Create or start a multi-region trail delivering to a protected S3 bucket.",
+      "steps": [
+        "Create a multi-region trail with log file validation.",
+        "Deliver to a dedicated, encrypted bucket with restricted access.",
+        "Start logging if a trail exists but is stopped."
+      ],
+      "cli_example": "aws cloudtrail start-logging --name {trail_name}",
+      "verification": "Run 'aws cloudtrail get-trail-status --name {trail_name}' and confirm IsLogging is true, then rescan."
+    },
+    "references": [
+      {
+        "title": "Creating a trail",
+        "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-create-and-update-a-trail.html"
+      }
+    ],
+    "benchmarks": [
+      "CIS AWS Foundations Benchmark v1.4 3.1"
+    ],
+    "risk_modifiers": [],
+    "requires": [
+      "cloudtrail:*"
+    ]
+  },
+  {
+    "id": "LOG-002",
+    "title": "No CloudTrail trail covers all regions",
+    "description": "Trails are logging, but none is configured as multi-region.",
+    "service": "CloudTrail",
+    "category": "Logging and monitoring",
+    "severity": "MEDIUM",
+    "provider": "aws",
+    "resource_type": "aws_account",
+    "check": "cloudtrail_not_multi_region",
+    "params": {},
+    "evidence_requirements": [
+      "Trail multi-region flags"
+    ],
+    "impact": "Activity in other regions, a favourite place for attackers to hide crypto-mining or backdoors, goes unrecorded.",
+    "remediation": {
+      "summary": "Enable multi-region logging.",
+      "steps": [
+        "Update the trail to be a multi-region trail."
+      ],
+      "cli_example": "aws cloudtrail update-trail --name {trail_name} --is-multi-region-trail",
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "Receiving log files from multiple regions",
+        "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/receive-cloudtrail-log-files-from-multiple-regions.html"
+      }
+    ],
+    "benchmarks": [
+      "CIS AWS Foundations Benchmark v1.4 3.1"
+    ],
+    "risk_modifiers": [],
+    "requires": [
+      "cloudtrail:*"
+    ]
+  },
+  {
+    "id": "LOG-003",
+    "title": "CloudTrail log file validation is disabled",
+    "description": "The trail does not have log file integrity validation enabled.",
+    "service": "CloudTrail",
+    "category": "Logging and monitoring",
+    "severity": "LOW",
+    "provider": "aws",
+    "resource_type": "cloudtrail_trail",
+    "check": "cloudtrail_log_validation",
+    "params": {},
+    "evidence_requirements": [
+      "LogFileValidationEnabled"
+    ],
+    "impact": "Without validation, tampering with or deleting log files cannot be detected, weakening forensic evidence.",
+    "remediation": {
+      "summary": "Enable log file validation.",
+      "steps": [
+        "Enable log file validation on the trail."
+      ],
+      "cli_example": "aws cloudtrail update-trail --name {trail_name} --enable-log-file-validation",
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "Log file integrity validation",
+        "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-log-file-validation-intro.html"
+      }
+    ],
+    "benchmarks": [
+      "CIS AWS Foundations Benchmark v1.4 3.2"
+    ],
+    "risk_modifiers": [],
+    "requires": [
+      "cloudtrail:*"
+    ]
+  }
+]

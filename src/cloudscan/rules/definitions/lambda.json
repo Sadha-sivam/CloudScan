@@ -1,0 +1,258 @@
+[
+  {
+    "id": "LAM-001",
+    "title": "Lambda function URL has no authentication",
+    "description": "A function URL is configured with AuthType NONE.",
+    "service": "Lambda",
+    "category": "Network exposure",
+    "severity": "HIGH",
+    "provider": "aws",
+    "resource_type": "lambda_function",
+    "check": "lambda_url_public",
+    "params": {},
+    "requires": [
+      "lambda:ListFunctions",
+      "lambda:ListFunctionUrlConfigs"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "Anyone on the internet can invoke the function.",
+    "remediation": {
+      "summary": "Switch the URL to AWS_IAM or remove it.",
+      "steps": [
+        "Switch the URL to AWS_IAM or remove it."
+      ],
+      "cli_example": "aws lambda update-function-url-config --function-name {function_name} --auth-type AWS_IAM --region {region}",
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: lurl",
+        "url": "https://docs.aws.amazon.com/lambda/latest/dg/urls-auth.html"
+      }
+    ],
+    "benchmarks": [],
+    "risk_modifiers": [],
+    "enabled": true
+  },
+  {
+    "id": "LAM-002",
+    "title": "Lambda resource policy allows any principal",
+    "description": "The function's resource policy has Principal '*' without a source restriction (SourceArn, SourceAccount, organization).",
+    "service": "Lambda",
+    "category": "Network exposure",
+    "severity": "HIGH",
+    "provider": "aws",
+    "resource_type": "lambda_function",
+    "check": "lambda_policy_public",
+    "params": {},
+    "requires": [
+      "lambda:ListFunctions",
+      "lambda:GetPolicy"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "Any AWS principal may invoke the function.",
+    "remediation": {
+      "summary": "Restrict the permission to specific principals or add a SourceArn/SourceAccount condition.",
+      "steps": [
+        "Restrict the permission to specific principals or add a SourceArn/SourceAccount condition."
+      ],
+      "cli_example": null,
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: lpol",
+        "url": "https://docs.aws.amazon.com/lambda/latest/dg/access-control-resource-based.html"
+      }
+    ],
+    "benchmarks": [],
+    "risk_modifiers": [],
+    "enabled": true
+  },
+  {
+    "id": "LAM-003",
+    "title": "Lambda resource policy grants another AWS account access",
+    "description": "The resource policy allows other accounts (not trusted).",
+    "service": "Lambda",
+    "category": "Cross-account access",
+    "severity": "MEDIUM",
+    "provider": "aws",
+    "resource_type": "lambda_function",
+    "check": "lambda_policy_cross_account",
+    "params": {},
+    "requires": [
+      "lambda:ListFunctions",
+      "lambda:GetPolicy"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "Another account can invoke the function.",
+    "remediation": {
+      "summary": "Confirm the account is intended; add to trusted_account_ids if so.",
+      "steps": [
+        "Confirm the account is intended; add to trusted_account_ids if so."
+      ],
+      "cli_example": null,
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: lpol",
+        "url": "https://docs.aws.amazon.com/lambda/latest/dg/access-control-resource-based.html"
+      }
+    ],
+    "benchmarks": [],
+    "risk_modifiers": [],
+    "enabled": true
+  },
+  {
+    "id": "LAM-004",
+    "title": "Lambda execution role is overly permissive",
+    "description": "The execution role has administrator access or privilege-escalation permissions.",
+    "service": "Lambda",
+    "category": "Excessive permissions",
+    "severity": "HIGH",
+    "provider": "aws",
+    "resource_type": "lambda_function",
+    "check": "lambda_role_excessive",
+    "params": {},
+    "requires": [
+      "lambda:ListFunctions",
+      "iam:*"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "Code injection in the function becomes account takeover.",
+    "remediation": {
+      "summary": "Give the function a role with only the permissions it needs.",
+      "steps": [
+        "Give the function a role with only the permissions it needs."
+      ],
+      "cli_example": null,
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: iambp",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"
+      }
+    ],
+    "benchmarks": [],
+    "risk_modifiers": [],
+    "enabled": true
+  },
+  {
+    "id": "LAM-005",
+    "title": "Lambda environment variables appear to contain secrets",
+    "description": "Environment variable names or value patterns indicate literal credentials. Only names are recorded; values are never stored.",
+    "service": "Lambda",
+    "category": "Secret exposure",
+    "severity": "HIGH",
+    "provider": "aws",
+    "resource_type": "lambda_function",
+    "check": "lambda_env_secrets",
+    "params": {},
+    "requires": [
+      "lambda:ListFunctions"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "Anyone with lambda:GetFunctionConfiguration can read the secrets.",
+    "remediation": {
+      "summary": "Move secrets to Secrets Manager or SSM SecureString and read them at runtime; rotate exposed values.",
+      "steps": [
+        "Move secrets to Secrets Manager or SSM SecureString and read them at runtime; rotate exposed values."
+      ],
+      "cli_example": null,
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: lenv",
+        "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-envvars.html"
+      }
+    ],
+    "benchmarks": [],
+    "risk_modifiers": [],
+    "enabled": true
+  },
+  {
+    "id": "LAM-006",
+    "title": "Lambda environment variables are not encrypted with a customer-managed key",
+    "description": "The function has environment variables but no KMS key is configured.",
+    "service": "Lambda",
+    "category": "Encryption at rest",
+    "severity": "LOW",
+    "provider": "aws",
+    "resource_type": "lambda_function",
+    "check": "lambda_env_no_cmk",
+    "params": {},
+    "requires": [
+      "lambda:ListFunctions"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "No key policy controls who can decrypt the variables.",
+    "remediation": {
+      "summary": "Configure a customer-managed KMS key for the function.",
+      "steps": [
+        "Configure a customer-managed KMS key for the function."
+      ],
+      "cli_example": null,
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: lenv",
+        "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-envvars.html"
+      }
+    ],
+    "benchmarks": [],
+    "risk_modifiers": [],
+    "enabled": true
+  },
+  {
+    "id": "LAM-007",
+    "title": "Lambda function uses a deprecated runtime",
+    "description": "The runtime is on the list of runtimes AWS has deprecated (list is a point-in-time snapshot and configurable).",
+    "service": "Lambda",
+    "category": "Outdated software",
+    "severity": "MEDIUM",
+    "provider": "aws",
+    "resource_type": "lambda_function",
+    "check": "lambda_runtime_deprecated",
+    "params": {},
+    "requires": [
+      "lambda:ListFunctions"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "Deprecated runtimes receive no security patches.",
+    "remediation": {
+      "summary": "Upgrade to a supported runtime.",
+      "steps": [
+        "Upgrade to a supported runtime."
+      ],
+      "cli_example": null,
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: lrt",
+        "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html"
+      }
+    ],
+    "benchmarks": [],
+    "risk_modifiers": [],
+    "enabled": true
+  }
+]

@@ -1,0 +1,283 @@
+[
+  {
+    "id": "LOG-004",
+    "title": "CloudTrail trail is not encrypted with KMS",
+    "description": "Trail log files are encrypted only with S3-managed keys.",
+    "service": "CloudTrail",
+    "category": "Log protection",
+    "severity": "LOW",
+    "provider": "aws",
+    "resource_type": "cloudtrail_trail",
+    "check": "trail_not_encrypted",
+    "params": {},
+    "requires": [
+      "cloudtrail:DescribeTrails"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "No KMS key policy gates access to the audit logs.",
+    "remediation": {
+      "summary": "Configure a KMS key for the trail.",
+      "steps": [
+        "Configure a KMS key for the trail."
+      ],
+      "cli_example": null,
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: ctkms",
+        "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/encrypting-cloudtrail-log-files-with-aws-kms.html"
+      }
+    ],
+    "benchmarks": [
+      "CIS AWS Foundations 3.5"
+    ],
+    "risk_modifiers": [],
+    "enabled": true
+  },
+  {
+    "id": "LOG-005",
+    "title": "CloudTrail log bucket is publicly accessible",
+    "description": "The S3 bucket receiving the trail's logs is publicly accessible.",
+    "service": "CloudTrail",
+    "category": "Log protection",
+    "severity": "CRITICAL",
+    "provider": "aws",
+    "resource_type": "cloudtrail_trail",
+    "check": "trail_bucket_public",
+    "params": {},
+    "requires": [
+      "s3:ListBuckets",
+      "cloudtrail:DescribeTrails",
+      "s3:GetBucketPolicyStatus",
+      "s3:GetBucketAcl",
+      "s3:GetPublicAccessBlock",
+      "s3control:GetPublicAccessBlock"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "Audit logs reveal account structure and activity, and public write access allows tampering.",
+    "remediation": {
+      "summary": "Enable Block Public Access and remove public grants on the log bucket.",
+      "steps": [
+        "Enable Block Public Access and remove public grants on the log bucket."
+      ],
+      "cli_example": null,
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: ctbp",
+        "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/best-practices-security.html"
+      },
+      {
+        "title": "AWS documentation: s3bp",
+        "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/security-best-practices.html"
+      }
+    ],
+    "benchmarks": [
+      "CIS AWS Foundations 3.3"
+    ],
+    "risk_modifiers": [],
+    "enabled": true
+  },
+  {
+    "id": "LOG-006",
+    "title": "CloudTrail log bucket has no access logging",
+    "description": "S3 server access logging is disabled on the trail's log bucket.",
+    "service": "CloudTrail",
+    "category": "Log protection",
+    "severity": "LOW",
+    "provider": "aws",
+    "resource_type": "cloudtrail_trail",
+    "check": "trail_bucket_no_logging",
+    "params": {},
+    "requires": [
+      "s3:ListBuckets",
+      "cloudtrail:DescribeTrails",
+      "s3:GetBucketLogging"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "Access to the audit logs themselves cannot be reviewed.",
+    "remediation": {
+      "summary": "Enable server access logging to a separate bucket.",
+      "steps": [
+        "Enable server access logging to a separate bucket."
+      ],
+      "cli_example": null,
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: ctbp",
+        "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/best-practices-security.html"
+      }
+    ],
+    "benchmarks": [
+      "CIS AWS Foundations 3.6"
+    ],
+    "risk_modifiers": [],
+    "enabled": true
+  },
+  {
+    "id": "LOG-007",
+    "title": "CloudTrail trail does not send events to CloudWatch Logs",
+    "description": "The trail has no CloudWatch Logs integration.",
+    "service": "CloudTrail",
+    "category": "Monitoring gap",
+    "severity": "LOW",
+    "provider": "aws",
+    "resource_type": "cloudtrail_trail",
+    "check": "trail_no_cloudwatch",
+    "params": {},
+    "requires": [
+      "cloudtrail:DescribeTrails"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "Metric filters and alarms on API activity are impossible.",
+    "remediation": {
+      "summary": "Configure a CloudWatch Logs log group and role for the trail.",
+      "steps": [
+        "Configure a CloudWatch Logs log group and role for the trail."
+      ],
+      "cli_example": null,
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: ctcwl",
+        "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/send-cloudtrail-events-to-cloudwatch-logs.html"
+      }
+    ],
+    "benchmarks": [
+      "CIS AWS Foundations 3.4"
+    ],
+    "risk_modifiers": [],
+    "enabled": true
+  },
+  {
+    "id": "LOG-008",
+    "title": "Security metric filter missing for CloudTrail events",
+    "description": "The trail's CloudWatch Logs group has no metric filter for a CIS-recommended security event (one finding per missing control). Detection matches key event names in the filter pattern and is heuristic.",
+    "service": "CloudWatch",
+    "category": "Monitoring gap",
+    "severity": "LOW",
+    "provider": "aws",
+    "resource_type": "security_monitoring",
+    "check": "cis_metric_filters_missing",
+    "params": {},
+    "requires": [
+      "cloudtrail:DescribeTrails",
+      "logs:DescribeMetricFilters"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "Dangerous API activity (root use, policy or network changes, failed logins) raises no signal.",
+    "remediation": {
+      "summary": "Create the metric filter for the control and an alarm with an SNS action.",
+      "steps": [
+        "Create the metric filter for the control and an alarm with an SNS action."
+      ],
+      "cli_example": null,
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: cis",
+        "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/cis-aws-foundations-benchmark.html"
+      },
+      {
+        "title": "AWS documentation: ctcwl",
+        "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/send-cloudtrail-events-to-cloudwatch-logs.html"
+      }
+    ],
+    "benchmarks": [
+      "CIS AWS Foundations 4.x"
+    ],
+    "risk_modifiers": [],
+    "enabled": true
+  },
+  {
+    "id": "LOG-009",
+    "title": "Security metric filter has no alarm",
+    "description": "A metric filter exists for a CIS control but no alarm with an action watches its metric.",
+    "service": "CloudWatch",
+    "category": "Monitoring gap",
+    "severity": "LOW",
+    "provider": "aws",
+    "resource_type": "security_monitoring",
+    "check": "cis_metric_alarms_missing",
+    "params": {},
+    "requires": [
+      "logs:DescribeMetricFilters",
+      "cloudwatch:DescribeAlarms"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "The event is counted but nobody is notified.",
+    "remediation": {
+      "summary": "Create a CloudWatch alarm on the filter's metric with an SNS notification action.",
+      "steps": [
+        "Create a CloudWatch alarm on the filter's metric with an SNS notification action."
+      ],
+      "cli_example": null,
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: cis",
+        "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/cis-aws-foundations-benchmark.html"
+      }
+    ],
+    "benchmarks": [
+      "CIS AWS Foundations 4.x"
+    ],
+    "risk_modifiers": [],
+    "enabled": true
+  },
+  {
+    "id": "LOG-010",
+    "title": "CloudTrail reports a log delivery error",
+    "description": "CloudTrail cannot deliver logs to the destination (for example a bucket policy or KMS permission problem).",
+    "service": "CloudTrail",
+    "category": "Logging gap",
+    "severity": "HIGH",
+    "provider": "aws",
+    "resource_type": "cloudtrail_trail",
+    "check": "trail_delivery_error",
+    "params": {},
+    "requires": [
+      "cloudtrail:GetTrailStatus"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "Audit events are not being recorded durably.",
+    "remediation": {
+      "summary": "Fix the destination bucket policy or key permissions named in the error.",
+      "steps": [
+        "Fix the destination bucket policy or key permissions named in the error."
+      ],
+      "cli_example": null,
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: ctbp",
+        "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/best-practices-security.html"
+      }
+    ],
+    "benchmarks": [],
+    "risk_modifiers": [],
+    "enabled": true
+  }
+]

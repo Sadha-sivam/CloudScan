@@ -1,0 +1,1076 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CloudScan report - 123456789012</title>
+<style>
+:root {
+  --bg:#f2f4f6; --panel:#ffffff; --ink:#16222d; --muted:#51606f; --line:#d5dbe1;
+  --critical:#b3261e; --high:#c4521a; --medium:#8f6700; --low:#2a6a99; --info:#5d6b79; --ok:#17695f;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#0f161d; --panel:#17212b; --ink:#e6ecf1; --muted:#9db0c0; --line:#2b3947;
+          --critical:#ff8a80; --high:#ffa36b; --medium:#e6bf5c; --low:#7fb6e0; --info:#9db0c0; --ok:#5fd0bd; }
+}
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 960px; margin: 0 auto; padding: 32px 20px 64px; }
+h1 { font-size: 1.7rem; line-height:1.25; margin: 0 0 6px; letter-spacing: -0.01em; }
+h2 { font-size: 1.2rem; margin: 40px 0 12px; }
+p { margin: 0 0 10px; max-width: 72ch; }
+.muted { color: var(--muted); }
+.banner { border:1px solid var(--medium); border-left-width:6px; background:var(--panel); padding:10px 14px; margin: 0 0 20px; border-radius:4px; }
+.banner.live { border-color: var(--low); }
+.bar { display:flex; height:14px; border-radius:3px; overflow:hidden; background:var(--line); margin: 14px 0 8px; }
+.bar span { display:block; min-width:2px; }
+.legend { display:flex; flex-wrap:wrap; gap: 6px 18px; font-size:.92rem; }
+.legend i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:6px; }
+.sev-CRITICAL{--c:var(--critical)} .sev-HIGH{--c:var(--high)} .sev-MEDIUM{--c:var(--medium)} .sev-LOW{--c:var(--low)} .sev-INFORMATIONAL{--c:var(--info)}
+.facts { display:grid; grid-template-columns: repeat(auto-fit, minmax(150px,1fr)); gap:12px; margin: 22px 0; }
+.fact { background:var(--panel); border:1px solid var(--line); border-radius:4px; padding:10px 14px; }
+.fact b { display:block; font-size:1.5rem; line-height:1.2; font-variant-numeric: tabular-nums; }
+.finding { background:var(--panel); border:1px solid var(--line); border-left:6px solid var(--c); border-radius:4px; margin: 0 0 10px; }
+.finding > summary { cursor:pointer; padding: 12px 16px; list-style:none; }
+.finding > summary::-webkit-details-marker { display:none; }
+.finding > summary:focus-visible, a:focus-visible { outline: 3px solid var(--low); outline-offset: 2px; }
+.row1 { display:flex; flex-wrap:wrap; gap:4px 12px; align-items:baseline; }
+.sev { color:var(--c); font-weight:700; }
+.tag { font-size:.82rem; border:1px solid var(--line); border-radius:3px; padding:0 6px; color:var(--muted); }
+.tag.new { color:var(--critical); border-color:var(--critical); }
+.title { font-weight:600; }
+.res { font-family:var(--mono); font-size:.86rem; color:var(--muted); word-break: break-all; }
+.body { padding: 0 16px 16px; border-top:1px solid var(--line); }
+.body h3 { font-size:1rem; margin: 16px 0 6px; }
+pre { background:var(--bg); border:1px solid var(--line); border-radius:4px; padding:10px 12px; overflow:auto; font:.84rem/1.45 var(--mono); margin:6px 0; }
+ol, ul { margin: 6px 0 6px 1.2em; padding:0; max-width:76ch; }
+.resolved li { margin-bottom:6px; }
+.ok { color:var(--ok); font-weight:600; }
+table { border-collapse:collapse; width:100%; background:var(--panel); border:1px solid var(--line); font-size:.92rem; }
+th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+footer { margin-top:48px; font-size:.88rem; color:var(--muted); }
+@media print { body { background:#fff; } .finding { break-inside: avoid; } details > .body { display:block; } }
+</style>
+</head>
+<body>
+<main>
+<div class="banner"><b>Sample data.</b> These results come from a bundled mock dataset (mock:partially_remediated), not from a real AWS account.</div>
+
+<h1>31 findings across 20 resources</h1>
+<p class="muted">Scan #2 finished 2026-11-04 08:52 UTC. Account 123456789012. CloudScan 1.0.0.</p>
+
+<div class="bar" role="img" aria-label="Findings by severity">
+<span class="sev-CRITICAL" style="background:var(--c); width: 19.4%"></span><span class="sev-HIGH" style="background:var(--c); width: 32.3%"></span><span class="sev-MEDIUM" style="background:var(--c); width: 22.6%"></span><span class="sev-LOW" style="background:var(--c); width: 25.8%"></span></div>
+<div class="legend">
+<span class="sev-CRITICAL"><i style="background:var(--c)"></i>Critical: 6</span><span class="sev-HIGH"><i style="background:var(--c)"></i>High: 10</span><span class="sev-MEDIUM"><i style="background:var(--c)"></i>Medium: 7</span><span class="sev-LOW"><i style="background:var(--c)"></i>Low: 8</span><span class="sev-INFORMATIONAL"><i style="background:var(--c)"></i>Informational: 0</span></div>
+
+<div class="facts">
+  <div class="fact"><b>17/100</b><span class="muted">Posture score</span></div>
+  <div class="fact"><b>7</b><span class="muted">New since last scan</span></div>
+  <div class="fact"><b>24</b><span class="muted">Still open</span></div>
+  <div class="fact"><b class="ok">9</b><span class="muted">Resolved</span></div>
+</div>
+
+
+<h2>Findings</h2>
+<details class="finding sev-CRITICAL" open>
+  <summary>
+    <div class="row1">
+      <span class="sev">Critical</span>
+      <span class="title">IAM user has full administrator privileges</span>
+      <span class="tag ">Still open</span>
+      <span class="tag">IAM-002</span>
+    </div>
+    <div class="res">legacy-admin</div>
+  </summary>
+  <div class="body">
+    <p>User holds full administrator privileges.</p>
+    <h3>Why it matters</h3><p>Long-lived administrator credentials are the most valuable target for attackers. Compromise of this user is compromise of the whole account.</p>
+    <h3>Severity adjusted from High to Critical</h3>
+    <ul><li>Administrator can sign in to the console without MFA (raised)</li></ul>
+    <h3>Evidence</h3><pre>{
+  &#34;admin_via&#34;: [
+    {
+      &#34;policy&#34;: &#34;full-access&#34;,
+      &#34;source&#34;: &#34;inline&#34;
+    }
+  ],
+  &#34;is_admin&#34;: true,
+  &#34;console_without_mfa&#34;: true
+}</pre>
+    <p class="res">arn:aws:iam::123456789012:user/legacy-admin</p>
+    <h3>How to fix it</h3>
+    <p>Remove standing administrator access; use roles with temporary credentials.</p>
+    <ol><li>Confirm the user truly needs administrator access.</li><li>Replace with scoped permissions or role-based, time-limited admin access (IAM Identity Center / assume-role with MFA).</li><li>Detach the administrator policy or remove the user from the admin group.</li></ol>
+<p class="muted">Example command. CloudScan does not run it; review it before you do.</p><pre>aws iam detach-user-policy --user-name legacy-admin --policy-arn arn:aws:iam::aws:policy/AdministratorAccess</pre>    <p><b>Check the fix:</b> Rescan: the finding should disappear.</p>
+    <h3>References</h3>
+    <ul><li><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html" rel="noopener noreferrer">Security best practices in IAM</a></li><li>CIS AWS Foundations Benchmark v1.4 1.16</li></ul>
+  </div>
+</details>
+<details class="finding sev-CRITICAL" open>
+  <summary>
+    <div class="row1">
+      <span class="sev">Critical</span>
+      <span class="title">IAM console user has no MFA</span>
+      <span class="tag ">Still open</span>
+      <span class="tag">IAM-003</span>
+    </div>
+    <div class="res">legacy-admin</div>
+  </summary>
+  <div class="body">
+    <p>User can sign in to the console but has no MFA device.</p>
+    <h3>Why it matters</h3><p>A leaked or guessed password is enough to access the account. MFA blocks the large majority of credential-stuffing and phishing takeovers.</p>
+    <h3>Severity adjusted from High to Critical</h3>
+    <ul><li>Identity has administrator privileges (raised)</li></ul>
+    <h3>Evidence</h3><pre>{
+  &#34;password_enabled&#34;: true,
+  &#34;mfa_enabled&#34;: false,
+  &#34;is_admin&#34;: true
+}</pre>
+    <p class="res">arn:aws:iam::123456789012:user/legacy-admin</p>
+    <h3>How to fix it</h3>
+    <p>Register an MFA device and enforce MFA with an IAM policy.</p>
+    <ol><li>Have the user register a virtual or hardware MFA device.</li><li>Attach a policy that denies actions unless MFA is present.</li><li>Prefer IAM Identity Center with MFA instead of IAM users.</li></ol>
+<p class="muted">Example command. CloudScan does not run it; review it before you do.</p><pre>aws iam list-mfa-devices --user-name legacy-admin</pre>    <p><b>Check the fix:</b> The list command should return a device; rescan to confirm.</p>
+    <h3>References</h3>
+    <ul><li><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_mfa.html" rel="noopener noreferrer">Using MFA in AWS</a></li><li>CIS AWS Foundations Benchmark v1.4 1.10</li></ul>
+  </div>
+</details>
+<details class="finding sev-CRITICAL" open>
+  <summary>
+    <div class="row1">
+      <span class="sev">Critical</span>
+      <span class="title">Root user has access keys</span>
+      <span class="tag ">Still open</span>
+      <span class="tag">IAM-006</span>
+    </div>
+    <div class="res">AWS account 123456789012</div>
+  </summary>
+  <div class="body">
+    <p>The root user has access keys.</p>
+    <h3>Why it matters</h3><p>Root access keys grant unrestricted programmatic access and cannot be limited by policy. Leaked keys lead to total account takeover.</p>
+    <h3>Evidence</h3><pre>{
+  &#34;root_access_keys_present&#34;: true
+}</pre>
+    <p class="res">arn:aws:iam::123456789012:root</p>
+    <h3>How to fix it</h3>
+    <p>Delete all root access keys.</p>
+    <ol><li>Sign in as root, open Security credentials and delete every access key.</li><li>Use IAM roles or Identity Center for programmatic access.</li></ol>
+    <p><b>Check the fix:</b> Rescan: AccountAccessKeysPresent should be 0.</p>
+    <h3>References</h3>
+    <ul><li><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/root-user-best-practices.html" rel="noopener noreferrer">Root user best practices</a></li><li>CIS AWS Foundations Benchmark v1.4 1.4</li></ul>
+  </div>
+</details>
+<details class="finding sev-CRITICAL" >
+  <summary>
+    <div class="row1">
+      <span class="sev">Critical</span>
+      <span class="title">Database port is open to the internet</span>
+      <span class="tag ">Still open</span>
+      <span class="tag">NET-003</span>
+    </div>
+    <div class="res">db-sg - us-east-1</div>
+  </summary>
+  <div class="body">
+    <p>Database port(s) reachable from the entire internet.</p>
+    <h3>Why it matters</h3><p>Directly reachable databases are exploited for data theft, ransomware and destruction. Many databases ship with weak defaults or no authentication.</p>
+    <h3>Evidence</h3><pre>{
+  &#34;group_id&#34;: &#34;sg-0a1b2c3d4e5f60003&#34;,
+  &#34;vpc_id&#34;: &#34;vpc-0abc123def4567890&#34;,
+  &#34;in_use&#34;: true,
+  &#34;offending_rules&#34;: [
+    {
+      &#34;protocol&#34;: &#34;tcp&#34;,
+      &#34;port_range&#34;: &#34;3306&#34;,
+      &#34;exposed&#34;: [
+        &#34;3306 (MySQL/MariaDB)&#34;
+      ],
+      &#34;sources&#34;: [
+        &#34;0.0.0.0/0&#34;
+      ]
+    },
+    {
+      &#34;protocol&#34;: &#34;tcp&#34;,
+      &#34;port_range&#34;: &#34;5432&#34;,
+      &#34;exposed&#34;: [
+        &#34;5432 (PostgreSQL)&#34;
+      ],
+      &#34;sources&#34;: [
+        &#34;0.0.0.0/0&#34;
+      ]
+    }
+  ]
+}</pre>
+    <p class="res">arn:aws:ec2:us-east-1:123456789012:security-group/sg-0a1b2c3d4e5f60003</p>
+    <h3>How to fix it</h3>
+    <p>Remove public access; allow only application security groups.</p>
+    <ol><li>Delete the world-open rule.</li><li>Reference the application&#39;s security group as the source instead of a CIDR.</li><li>Place databases in private subnets.</li></ol>
+<p class="muted">Example command. CloudScan does not run it; review it before you do.</p><pre>aws ec2 revoke-security-group-ingress --group-id sg-0a1b2c3d4e5f60003 --region us-east-1 --ip-permissions &#39;IpProtocol=tcp,FromPort=3306,ToPort=3306,IpRanges=[{CidrIp=0.0.0.0/0}]&#39;</pre>    <p><b>Check the fix:</b> Rescan: the rule should no longer be world-open.</p>
+    <h3>References</h3>
+    <ul><li><a href="https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html" rel="noopener noreferrer">Security group rules</a></li></ul>
+  </div>
+</details>
+<details class="finding sev-CRITICAL" >
+  <summary>
+    <div class="row1">
+      <span class="sev">Critical</span>
+      <span class="title">S3 bucket is publicly accessible</span>
+      <span class="tag new">New</span>
+      <span class="tag">S3-001</span>
+    </div>
+    <div class="res">acme-new-analytics - us-east-1</div>
+  </summary>
+  <div class="body">
+    <p>Bucket is publicly accessible via its ACL.</p>
+    <h3>Why it matters</h3><p>Anyone on the internet can read (and possibly write) objects without authenticating. Public buckets are a leading cause of cloud data breaches, regulatory violations and reputational damage.</p>
+    <h3>Evidence</h3><pre>{
+  &#34;public_via_policy&#34;: false,
+  &#34;public_via_acl&#34;: true,
+  &#34;public_write&#34;: false,
+  &#34;public_access_block&#34;: {
+    &#34;block_public_acls&#34;: false,
+    &#34;ignore_public_acls&#34;: false,
+    &#34;block_public_policy&#34;: false,
+    &#34;restrict_public_buckets&#34;: false
+  },
+  &#34;policy_statements&#34;: [],
+  &#34;acl_grants&#34;: [
+    {
+      &#34;grantee&#34;: &#34;AllUsers&#34;,
+      &#34;permission&#34;: &#34;READ&#34;
+    }
+  ]
+}</pre>
+    <p class="res">arn:aws:s3:::acme-new-analytics</p>
+    <h3>How to fix it</h3>
+    <p>Block public access and remove the public grants, then review who accessed the data.</p>
+    <ol><li>Confirm with the bucket owner that the data is not meant to be public.</li><li>Enable all four S3 Block Public Access settings on the bucket (and at account level).</li><li>Remove or restrict bucket policy statements that use Principal &#39;*&#39; and ACL grants to AllUsers.</li><li>If the data must be shared, use CloudFront with Origin Access Control or pre-signed URLs.</li><li>Review S3 server access logs and CloudTrail data events for unauthorized downloads.</li></ol>
+<p class="muted">Example command. CloudScan does not run it; review it before you do.</p><pre>aws s3api put-public-access-block --bucket acme-new-analytics --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true</pre>    <p><b>Check the fix:</b> Rescan: the finding should disappear. Also run &#39;aws s3api get-public-access-block --bucket acme-new-analytics&#39; and confirm all four values are true.</p>
+    <h3>References</h3>
+    <ul><li><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html" rel="noopener noreferrer">Blocking public access to your S3 storage</a></li><li>CIS AWS Foundations Benchmark v1.4 2.1.5</li></ul>
+  </div>
+</details>
+<details class="finding sev-CRITICAL" >
+  <summary>
+    <div class="row1">
+      <span class="sev">Critical</span>
+      <span class="title">S3 bucket is publicly accessible</span>
+      <span class="tag ">Still open</span>
+      <span class="tag">S3-001</span>
+    </div>
+    <div class="res">acme-public-assets - us-east-1</div>
+  </summary>
+  <div class="body">
+    <p>Bucket is publicly accessible via its ACL.</p>
+    <h3>Why it matters</h3><p>Anyone on the internet can read (and possibly write) objects without authenticating. Public buckets are a leading cause of cloud data breaches, regulatory violations and reputational damage.</p>
+    <h3>Evidence</h3><pre>{
+  &#34;public_via_policy&#34;: false,
+  &#34;public_via_acl&#34;: true,
+  &#34;public_write&#34;: false,
+  &#34;public_access_block&#34;: {
+    &#34;block_public_acls&#34;: false,
+    &#34;ignore_public_acls&#34;: false,
+    &#34;block_public_policy&#34;: false,
+    &#34;restrict_public_buckets&#34;: false
+  },
+  &#34;policy_statements&#34;: [],
+  &#34;acl_grants&#34;: [
+    {
+      &#34;grantee&#34;: &#34;AllUsers&#34;,
+      &#34;permission&#34;: &#34;READ&#34;
+    }
+  ]
+}</pre>
+    <p class="res">arn:aws:s3:::acme-public-assets</p>
+    <h3>How to fix it</h3>
+    <p>Block public access and remove the public grants, then review who accessed the data.</p>
+    <ol><li>Confirm with the bucket owner that the data is not meant to be public.</li><li>Enable all four S3 Block Public Access settings on the bucket (and at account level).</li><li>Remove or restrict bucket policy statements that use Principal &#39;*&#39; and ACL grants to AllUsers.</li><li>If the data must be shared, use CloudFront with Origin Access Control or pre-signed URLs.</li><li>Review S3 server access logs and CloudTrail data events for unauthorized downloads.</li></ol>
+<p class="muted">Example command. CloudScan does not run it; review it before you do.</p><pre>aws s3api put-public-access-block --bucket acme-public-assets --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true</pre>    <p><b>Check the fix:</b> Rescan: the finding should disappear. Also run &#39;aws s3api get-public-access-block --bucket acme-public-assets&#39; and confirm all four values are true.</p>
+    <h3>References</h3>
+    <ul><li><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html" rel="noopener noreferrer">Blocking public access to your S3 storage</a></li><li>CIS AWS Foundations Benchmark v1.4 2.1.5</li></ul>
+  </div>
+</details>
+<details class="finding sev-HIGH" >
+  <summary>
+    <div class="row1">
+      <span class="sev">High</span>
+      <span class="title">IAM policy grants full administrator access (Action * on Resource *)</span>
+      <span class="tag ">Still open</span>
+      <span class="tag">IAM-001</span>
+    </div>
+    <div class="res">ci-wildcard-policy</div>
+  </summary>
+  <div class="body">
+    <p>Customer-managed policy allows Action &#39;*&#39; on Resource &#39;*&#39;.</p>
+    <h3>Why it matters</h3><p>Any identity with this policy can do anything in the account, including disabling logging, reading all data and creating new credentials. A stolen key becomes full account compromise.</p>
+    <h3>Evidence</h3><pre>{
+  &#34;admin_statements&#34;: [
+    {
+      &#34;Effect&#34;: &#34;Allow&#34;,
+      &#34;Action&#34;: &#34;*&#34;,
+      &#34;Resource&#34;: &#34;*&#34;
+    }
+  ],
+  &#34;attachment_count&#34;: 1,
+  &#34;is_aws_managed&#34;: false
+}</pre>
+    <p class="res">arn:aws:iam::123456789012:policy/ci-wildcard-policy</p>
+    <h3>How to fix it</h3>
+    <p>Replace the wildcard policy with least-privilege permissions.</p>
+    <ol><li>Identify which users, groups and roles use the policy.</li><li>Use IAM Access Analyzer policy generation or last-accessed data to build a least-privilege policy.</li><li>Attach the new policy, detach this one, then delete it.</li></ol>
+<p class="muted">Example command. CloudScan does not run it; review it before you do.</p><pre>aws iam list-entities-for-policy --policy-arn arn:aws:iam::123456789012:policy/ci-wildcard-policy</pre>    <p><b>Check the fix:</b> Rescan: the policy should no longer be flagged. Confirm applications still work.</p>
+    <h3>References</h3>
+    <ul><li><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html" rel="noopener noreferrer">Security best practices in IAM</a></li><li>CIS AWS Foundations Benchmark v1.4 1.16</li></ul>
+  </div>
+</details>
+<details class="finding sev-HIGH" >
+  <summary>
+    <div class="row1">
+      <span class="sev">High</span>
+      <span class="title">IAM user has full administrator privileges</span>
+      <span class="tag ">Still open</span>
+      <span class="tag">IAM-002</span>
+    </div>
+    <div class="res">alice.admin</div>
+  </summary>
+  <div class="body">
+    <p>User holds full administrator privileges.</p>
+    <h3>Why it matters</h3><p>Long-lived administrator credentials are the most valuable target for attackers. Compromise of this user is compromise of the whole account.</p>
+    <h3>Evidence</h3><pre>{
+  &#34;admin_via&#34;: [
+    {
+      &#34;policy&#34;: &#34;AdministratorAccess&#34;,
+      &#34;source&#34;: &#34;attached&#34;
+    }
+  ],
+  &#34;is_admin&#34;: true,
+  &#34;console_without_mfa&#34;: false
+}</pre>
+    <p class="res">arn:aws:iam::123456789012:user/alice.admin</p>
+    <h3>How to fix it</h3>
+    <p>Remove standing administrator access; use roles with temporary credentials.</p>
+    <ol><li>Confirm the user truly needs administrator access.</li><li>Replace with scoped permissions or role-based, time-limited admin access (IAM Identity Center / assume-role with MFA).</li><li>Detach the administrator policy or remove the user from the admin group.</li></ol>
+<p class="muted">Example command. CloudScan does not run it; review it before you do.</p><pre>aws iam detach-user-policy --user-name alice.admin --policy-arn arn:aws:iam::aws:policy/AdministratorAccess</pre>    <p><b>Check the fix:</b> Rescan: the finding should disappear.</p>
+    <h3>References</h3>
+    <ul><li><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html" rel="noopener noreferrer">Security best practices in IAM</a></li><li>CIS AWS Foundations Benchmark v1.4 1.16</li></ul>
+  </div>
+</details>
+<details class="finding sev-HIGH" >
+  <summary>
+    <div class="row1">
+      <span class="sev">High</span>
+      <span class="title">IAM user has full administrator privileges</span>
+      <span class="tag ">Still open</span>
+      <span class="tag">IAM-002</span>
+    </div>
+    <div class="res">bob.devops</div>
+  </summary>
+  <div class="body">
+    <p>User holds full administrator privileges.</p>
+    <h3>Why it matters</h3><p>Long-lived administrator credentials are the most valuable target for attackers. Compromise of this user is compromise of the whole account.</p>
+    <h3>Evidence</h3><pre>{
+  &#34;admin_via&#34;: [
+    {
+      &#34;policy&#34;: &#34;AdministratorAccess&#34;,
+      &#34;source&#34;: &#34;group:PowerAdmins&#34;
+    }
+  ],
+  &#34;is_admin&#34;: true,
+  &#34;console_without_mfa&#34;: false
+}</pre>
+    <p class="res">arn:aws:iam::123456789012:user/bob.devops</p>
+    <h3>How to fix it</h3>
+    <p>Remove standing administrator access; use roles with temporary credentials.</p>
+    <ol><li>Confirm the user truly needs administrator access.</li><li>Replace with scoped permissions or role-based, time-limited admin access (IAM Identity Center / assume-role with MFA).</li><li>Detach the administrator policy or remove the user from the admin group.</li></ol>
+<p class="muted">Example command. CloudScan does not run it; review it before you do.</p><pre>aws iam detach-user-policy --user-name bob.devops --policy-arn arn:aws:iam::aws:policy/AdministratorAccess</pre>    <p><b>Check the fix:</b> Rescan: the finding should disappear.</p>
+    <h3>References</h3>
+    <ul><li><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html" rel="noopener noreferrer">Security best practices in IAM</a></li><li>CIS AWS Foundations Benchmark v1.4 1.16</li></ul>
+  </div>
+</details>
+<details class="finding sev-HIGH" >
+  <summary>
+    <div class="row1">
+      <span class="sev">High</span>
+      <span class="title">IAM user has full administrator privileges</span>
+      <span class="tag ">Still open</span>
+      <span class="tag">IAM-002</span>
+    </div>
+    <div class="res">ci-deployer</div>
+  </summary>
+  <div class="body">
+    <p>User holds full administrator privileges.</p>
+    <h3>Why it matters</h3><p>Long-lived administrator credentials are the most valuable target for attackers. Compromise of this user is compromise of the whole account.</p>
+    <h3>Evidence</h3><pre>{
+  &#34;admin_via&#34;: [
+    {
+      &#34;policy&#34;: &#34;ci-wildcard-policy&#34;,
+      &#34;source&#34;: &#34;attached&#34;
+    }
+  ],
+  &#34;is_admin&#34;: true,
+  &#34;console_without_mfa&#34;: false
+}</pre>
+    <p class="res">arn:aws:iam::123456789012:user/ci-deployer</p>
+    <h3>How to fix it</h3>
+    <p>Remove standing administrator access; use roles with temporary credentials.</p>
+    <ol><li>Confirm the user truly needs administrator access.</li><li>Replace with scoped permissions or role-based, time-limited admin access (IAM Identity Center / assume-role with MFA).</li><li>Detach the administrator policy or remove the user from the admin group.</li></ol>
+<p class="muted">Example command. CloudScan does not run it; review it before you do.</p><pre>aws iam detach-user-policy --user-name ci-deployer --policy-arn arn:aws:iam::aws:policy/AdministratorAccess</pre>    <p><b>Check the fix:</b> Rescan: the finding should disappear.</p>
+    <h3>References</h3>
+    <ul><li><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html" rel="noopener noreferrer">Security best practices in IAM</a></li><li>CIS AWS Foundations Benchmark v1.4 1.16</li></ul>
+  </div>
+</details>
+<details class="finding sev-HIGH" >
+  <summary>
+    <div class="row1">
+      <span class="sev">High</span>
+      <span class="title">IAM access key is older than the rotation limit</span>
+      <span class="tag ">Still open</span>
+      <span class="tag">IAM-004</span>
+    </div>
+    <div class="res">bob.devops</div>
+  </summary>
+  <div class="body">
+    <p>1 active access key(s) older than 90 days.</p>
+    <h3>Why it matters</h3><p>Old keys are more likely to have been copied into scripts, repositories or laptops. The longer a key lives the larger its exposure window.</p>
+    <h3>Severity adjusted from Medium to High</h3>
+    <ul><li>Identity has administrator privileges (raised)</li></ul>
+    <h3>Evidence</h3><pre>{
+  &#34;old_keys&#34;: [
+    {
+      &#34;access_key_id&#34;: &#34;MOCKACCESSBOB000002&#34;,
+      &#34;age_days&#34;: 150,
+      &#34;last_used_at&#34;: &#34;2026-11-01T08:52:26.550319+00:00&#34;
+    }
+  ],
+  &#34;max_age_days&#34;: 90,
+  &#34;is_admin&#34;: true
+}</pre>
+    <p class="res">arn:aws:iam::123456789012:user/bob.devops</p>
+    <h3>How to fix it</h3>
+    <p>Rotate or delete the old access key.</p>
+    <ol><li>Create a new key and update the application.</li><li>Confirm the new key works, then deactivate and delete the old key.</li><li>Prefer IAM roles or short-lived credentials over long-lived keys.</li></ol>
+<p class="muted">Example command. CloudScan does not run it; review it before you do.</p><pre>aws iam update-access-key --user-name bob.devops --access-key-id MOCKACCESSBOB000002 --status Inactive</pre>    <p><b>Check the fix:</b> Rescan: the old key should no longer be listed as active.</p>
+    <h3>References</h3>
+    <ul><li><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html" rel="noopener noreferrer">Managing access keys</a></li><li>CIS AWS Foundations Benchmark v1.4 1.14</li></ul>
+  </div>
+</details>
+<details class="finding sev-HIGH" >
+  <summary>
+    <div class="row1">
+      <span class="sev">High</span>
+      <span class="title">IAM access key is older than the rotation limit</span>
+      <span class="tag ">Still open</span>
+      <span class="tag">IAM-004</span>
+    </div>
+    <div class="res">ci-deployer</div>
+  </summary>
+  <div class="body">
+    <p>1 active access key(s) older than 90 days.</p>
+    <h3>Why it matters</h3><p>Old keys are more likely to have been copied into scripts, repositories or laptops. The longer a key lives the larger its exposure window.</p>
+    <h3>Severity adjusted from Medium to High</h3>
+    <ul><li>Identity has administrator privileges (raised)</li></ul>
+    <h3>Evidence</h3><pre>{
+  &#34;old_keys&#34;: [
+    {
+      &#34;access_key_id&#34;: &#34;MOCKACCESSCI00000003&#34;,
+      &#34;age_days&#34;: 200,
+      &#34;last_used_at&#34;: &#34;2026-11-01T08:52:26.550319+00:00&#34;
+    }
+  ],
+  &#34;max_age_days&#34;: 90,
+  &#34;is_admin&#34;: true
+}</pre>
+    <p class="res">arn:aws:iam::123456789012:user/ci-deployer</p>
+    <h3>How to fix it</h3>
+    <p>Rotate or delete the old access key.</p>
+    <ol><li>Create a new key and update the application.</li><li>Confirm the new key works, then deactivate and delete the old key.</li><li>Prefer IAM roles or short-lived credentials over long-lived keys.</li></ol>
+<p class="muted">Example command. CloudScan does not run it; review it before you do.</p><pre>aws iam update-access-key --user-name ci-deployer --access-key-id MOCKACCESSCI00000003 --status Inactive</pre>    <p><b>Check the fix:</b> Rescan: the old key should no longer be listed as active.</p>
+    <h3>References</h3>
+    <ul><li><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html" rel="noopener noreferrer">Managing access keys</a></li><li>CIS AWS Foundations Benchmark v1.4 1.14</li></ul>
+  </div>
+</details>
+<details class="finding sev-HIGH" >
+  <summary>
+    <div class="row1">
+      <span class="sev">High</span>
+      <span class="title">RDP (port 3389) is open to the internet</span>
+      <span class="tag ">Still open</span>
+      <span class="tag">NET-002</span>
+    </div>
+    <div class="res">windows-sg - us-east-1</div>
+  </summary>
+  <div class="body">
+    <p>RDP (3389) reachable from the entire internet.</p>
+    <h3>Why it matters</h3><p>Exposed RDP is a primary ransomware entry point and is attacked constantly with credential stuffing and exploits.</p>
+    <h3>Evidence</h3><pre>{
+  &#34;group_id&#34;: &#34;sg-0a1b2c3d4e5f60002&#34;,
+  &#34;vpc_id&#34;: &#34;vpc-0abc123def4567890&#34;,
+  &#34;in_use&#34;: true,
+  &#34;offending_rules&#34;: [
+    {
+      &#34;protocol&#34;: &#34;tcp&#34;,
+      &#34;port_range&#34;: &#34;3389&#34;,
+      &#34;exposed&#34;: [
+        &#34;3389 (RDP)&#34;
+      ],
+      &#34;sources&#34;: [
+        &#34;0.0.0.0/0&#34;,
+        &#34;::/0&#34;
+      ]
+    }
+  ]
+}</pre>
+    <p class="res">arn:aws:ec2:us-east-1:123456789012:security-group/sg-0a1b2c3d4e5f60002</p>
+    <h3>How to fix it</h3>
+    <p>Restrict RDP to a VPN/bastion or use Session Manager / Fleet Manager.</p>
+    <ol><li>Remove the world-open RDP rule.</li><li>Allow RDP only from a trusted CIDR or through a bastion/VPN.</li></ol>
+<p class="muted">Example command. CloudScan does not run it; review it before you do.</p><pre>aws ec2 revoke-security-group-ingress --group-id sg-0a1b2c3d4e5f60002 --region us-east-1 --ip-permissions &#39;IpProtocol=tcp,FromPort=3389,ToPort=3389,IpRanges=[{CidrIp=0.0.0.0/0}]&#39;</pre>    <p><b>Check the fix:</b> Rescan: the rule should no longer be world-open.</p>
+    <h3>References</h3>
+    <ul><li><a href="https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html" rel="noopener noreferrer">Security group rules</a></li><li>CIS AWS Foundations Benchmark v1.4 5.2</li></ul>
+  </div>
+</details>
+<details class="finding sev-HIGH" >
+  <summary>
+    <div class="row1">
+      <span class="sev">High</span>
+      <span class="title">Legacy or administrative service port is open to the internet</span>
+      <span class="tag ">Still open</span>
+      <span class="tag">NET-005</span>
+    </div>
+    <div class="res">legacy-ftp - us-east-1</div>
+  </summary>
+  <div class="body">
+    <p>Legacy/administrative service port(s) reachable from the entire internet.</p>
+    <h3>Why it matters</h3><p>These protocols are often unencrypted, weakly authenticated or administrative, and are common initial-access vectors.</p>
+    <h3>Evidence</h3><pre>{
+  &#34;group_id&#34;: &#34;sg-0a1b2c3d4e5f60005&#34;,
+  &#34;vpc_id&#34;: &#34;vpc-0abc123def4567890&#34;,
+  &#34;in_use&#34;: true,
+  &#34;offending_rules&#34;: [
+    {
+      &#34;protocol&#34;: &#34;tcp&#34;,
+      &#34;port_range&#34;: &#34;21&#34;,
+      &#34;exposed&#34;: [
+        &#34;21 (FTP)&#34;
+      ],
+      &#34;sources&#34;: [
+        &#34;0.0.0.0/0&#34;
+      ]
+    },
+    {
+      &#34;protocol&#34;: &#34;tcp&#34;,
+      &#34;port_range&#34;: &#34;23&#34;,
+      &#34;exposed&#34;: [
+        &#34;23 (Telnet)&#34;
+      ],
+      &#34;sources&#34;: [
+        &#34;0.0.0.0/0&#34;
+      ]
+    }
+  ]
+}</pre>
+    <p class="res">arn:aws:ec2:us-east-1:123456789012:security-group/sg-0a1b2c3d4e5f60005</p>
+    <h3>How to fix it</h3>
+    <p>Close the port or restrict it to trusted networks.</p>
+    <ol><li>Remove the world-open rule.</li><li>Replace legacy protocols with secure alternatives (SFTP, SSM, etc.).</li></ol>
+<p class="muted">Example command. CloudScan does not run it; review it before you do.</p><pre>aws ec2 revoke-security-group-ingress --group-id sg-0a1b2c3d4e5f60005 --region us-east-1 --ip-permissions &#39;IpProtocol=tcp,FromPort=21,ToPort=21,IpRanges=[{CidrIp=0.0.0.0/0}]&#39;</pre>    <p><b>Check the fix:</b> Rescan: the rule should no longer be world-open.</p>
+    <h3>References</h3>
+    <ul><li><a href="https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html" rel="noopener noreferrer">Security group rules</a></li></ul>
+  </div>
+</details>
+<details class="finding sev-HIGH" >
+  <summary>
+    <div class="row1">
+      <span class="sev">High</span>
+      <span class="title">S3 Block Public Access is not fully enabled</span>
+      <span class="tag new">New</span>
+      <span class="tag">S3-002</span>
+    </div>
+    <div class="res">acme-new-analytics - us-east-1</div>
+  </summary>
+  <div class="body">
+    <p>S3 Block Public Access is not configured on this bucket and not fully enabled at account level.</p>
+    <h3>Why it matters</h3><p>Without Block Public Access, a single mistaken ACL or policy change can expose the bucket to the internet. It is the guard rail that prevents accidental public exposure.</p>
+    <h3>Evidence</h3><pre>{
+  &#34;public_access_block&#34;: {
+    &#34;block_public_acls&#34;: false,
+    &#34;ignore_public_acls&#34;: false,
+    &#34;block_public_policy&#34;: false,
+    &#34;restrict_public_buckets&#34;: false
+  },
+  &#34;missing_settings&#34;: [
+    &#34;block_public_acls&#34;,
+    &#34;ignore_public_acls&#34;,
+    &#34;block_public_policy&#34;,
+    &#34;restrict_public_buckets&#34;
+  ],
+  &#34;account_level_block_public_access&#34;: &#34;not fully enabled&#34;
+}</pre>
+    <p class="res">arn:aws:s3:::acme-new-analytics</p>
+    <h3>How to fix it</h3>
+    <p>Enable all four Block Public Access settings (preferably at account level).</p>
+    <ol><li>Enable Block Public Access at the account level so every bucket is covered.</li><li>Enable all four settings on this bucket as a second layer.</li><li>Document any bucket that must be public and review it regularly.</li></ol>
+<p class="muted">Example command. CloudScan does not run it; review it before you do.</p><pre>aws s3api put-public-access-block --bucket acme-new-analytics --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true</pre>    <p><b>Check the fix:</b> Rescan: the finding should disappear.</p>
+    <h3>References</h3>
+    <ul><li><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html" rel="noopener noreferrer">Blocking public access to your S3 storage</a></li><li>CIS AWS Foundations Benchmark v1.4 2.1.5</li></ul>
+  </div>
+</details>
+<details class="finding sev-HIGH" >
+  <summary>
+    <div class="row1">
+      <span class="sev">High</span>
+      <span class="title">S3 Block Public Access is not fully enabled</span>
+      <span class="tag ">Still open</span>
+      <span class="tag">S3-002</span>
+    </div>
+    <div class="res">acme-public-assets - us-east-1</div>
+  </summary>
+  <div class="body">
+    <p>S3 Block Public Access is not configured on this bucket and not fully enabled at account level.</p>
+    <h3>Why it matters</h3><p>Without Block Public Access, a single mistaken ACL or policy change can expose the bucket to the internet. It is the guard rail that prevents accidental public exposure.</p>
+    <h3>Evidence</h3><pre>{
+  &#34;public_access_block&#34;: {
+    &#34;block_public_acls&#34;: false,
+    &#34;ignore_public_acls&#34;: false,
+    &#34;block_public_policy&#34;: false,
+    &#34;restrict_public_buckets&#34;: false
+  },
+  &#34;missing_settings&#34;: [
+    &#34;block_public_acls&#34;,
+    &#34;ignore_public_acls&#34;,
+    &#34;block_public_policy&#34;,
+    &#34;restrict_public_buckets&#34;
+  ],
+  &#34;account_level_block_public_access&#34;: &#34;not fully enabled&#34;
+}</pre>
+    <p class="res">arn:aws:s3:::acme-public-assets</p>
+    <h3>How to fix it</h3>
+    <p>Enable all four Block Public Access settings (preferably at account level).</p>
+    <ol><li>Enable Block Public Access at the account level so every bucket is covered.</li><li>Enable all four settings on this bucket as a second layer.</li><li>Document any bucket that must be public and review it regularly.</li></ol>
+<p class="muted">Example command. CloudScan does not run it; review it before you do.</p><pre>aws s3api put-public-access-block --bucket acme-public-assets --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true</pre>    <p><b>Check the fix:</b> Rescan: the finding should disappear.</p>
+    <h3>References</h3>
+    <ul><li><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html" rel="noopener noreferrer">Blocking public access to your S3 storage</a></li><li>CIS AWS Foundations Benchmark v1.4 2.1.5</li></ul>
+  </div>
+</details>
+<details class="finding sev-MEDIUM" >
+  <summary>
+    <div class="row1">
+      <span class="sev">Medium</span>
+      <span class="title">Root user was used recently</span>
+      <span class="tag ">Still open</span>
+      <span class="tag">IAM-007</span>
+    </div>
+    <div class="res">AWS account 123456789012</div>
+  </summary>
+  <div class="body">
+    <p>The root user was used 10 day(s) ago.</p>
+    <h3>Why it matters</h3><p>Day-to-day use of root bypasses least privilege and is a strong signal of poor operational practice or of account misuse.</p>
+    <h3>Evidence</h3><pre>{
+  &#34;root_last_used_at&#34;: &#34;2026-10-25T08:52:26.550319+00:00&#34;,
+  &#34;days_since_last_use&#34;: 10,
+  &#34;window_days&#34;: 30
+}</pre>
+    <p class="res">arn:aws:iam::123456789012:root</p>
+    <h3>How to fix it</h3>
+    <p>Stop using root for routine tasks and investigate recent root activity.</p>
+    <ol><li>Review CloudTrail for recent root activity and confirm it was legitimate.</li><li>Create IAM roles/users for daily work and reserve root for the few tasks that require it.</li></ol>
+    <p><b>Check the fix:</b> Rescan after the window has passed without root use.</p>
+    <h3>References</h3>
+    <ul><li><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/root-user-best-practices.html" rel="noopener noreferrer">Root user best practices</a></li><li>CIS AWS Foundations Benchmark v1.4 1.7</li></ul>
+  </div>
+</details>
+<details class="finding sev-MEDIUM" >
+  <summary>
+    <div class="row1">
+      <span class="sev">Medium</span>
+      <span class="title">Too many IAM users have administrator access</span>
+      <span class="tag ">Still open</span>
+      <span class="tag">IAM-008</span>
+    </div>
+    <div class="res">AWS account 123456789012</div>
+  </summary>
+  <div class="body">
+    <p>4 IAM users have administrator access (threshold 3).</p>
+    <h3>Why it matters</h3><p>Every administrator is another high-value credential to protect. Large admin populations increase breach likelihood and blast radius.</p>
+    <h3>Evidence</h3><pre>{
+  &#34;admin_user_count&#34;: 4,
+  &#34;threshold&#34;: 3,
+  &#34;admin_users&#34;: [
+    &#34;alice.admin&#34;,
+    &#34;bob.devops&#34;,
+    &#34;ci-deployer&#34;,
+    &#34;legacy-admin&#34;
+  ]
+}</pre>
+    <p class="res">arn:aws:iam::123456789012:root</p>
+    <h3>How to fix it</h3>
+    <p>Reduce the number of administrators.</p>
+    <ol><li>Review each administrator and remove access that is not required.</li><li>Move to role-based, time-limited elevation.</li></ol>
+    <p><b>Check the fix:</b> Rescan: the administrator count should be at or below the threshold.</p>
+    <h3>References</h3>
+    <ul><li><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html" rel="noopener noreferrer">Security best practices in IAM</a></li><li>CIS AWS Foundations Benchmark v1.4 1.16</li></ul>
+  </div>
+</details>
+<details class="finding sev-MEDIUM" >
+  <summary>
+    <div class="row1">
+      <span class="sev">Medium</span>
+      <span class="title">No CloudTrail trail covers all regions</span>
+      <span class="tag new">New</span>
+      <span class="tag">LOG-002</span>
+    </div>
+    <div class="res">AWS account 123456789012</div>
+  </summary>
+  <div class="body">
+    <p>Trails are logging, but none of them covers all regions.</p>
+    <h3>Why it matters</h3><p>Activity in other regions, a favourite place for attackers to hide crypto-mining or backdoors, goes unrecorded.</p>
+    <h3>Evidence</h3><pre>{
+  &#34;trails&#34;: [
+    {
+      &#34;name&#34;: &#34;main-trail&#34;,
+      &#34;home_region&#34;: &#34;us-east-1&#34;,
+      &#34;is_multi_region&#34;: false
+    }
+  ]
+}</pre>
+    <p class="res">arn:aws:iam::123456789012:root</p>
+    <h3>How to fix it</h3>
+    <p>Enable multi-region logging.</p>
+    <ol><li>Update the trail to be a multi-region trail.</li></ol>
+<p class="muted">Example command. CloudScan does not run it; review it before you do.</p><pre>aws cloudtrail update-trail --name main-trail --is-multi-region-trail</pre>    <p><b>Check the fix:</b> Rescan: the finding should disappear.</p>
+    <h3>References</h3>
+    <ul><li><a href="https://docs.aws.amazon.com/awscloudtrail/latest/userguide/receive-cloudtrail-log-files-from-multiple-regions.html" rel="noopener noreferrer">Receiving log files from multiple regions</a></li><li>CIS AWS Foundations Benchmark v1.4 3.1</li></ul>
+  </div>
+</details>
+<details class="finding sev-MEDIUM" >
+  <summary>
+    <div class="row1">
+      <span class="sev">Medium</span>
+      <span class="title">Default security group allows inbound traffic from IP ranges</span>
+      <span class="tag ">Still open</span>
+      <span class="tag">NET-006</span>
+    </div>
+    <div class="res">default - us-east-1</div>
+  </summary>
+  <div class="body">
+    <p>Default security group allows inbound traffic from IP ranges.</p>
+    <h3>Why it matters</h3><p>Resources launched without an explicit group fall into the default group and silently inherit its rules.</p>
+    <h3>Evidence</h3><pre>{
+  &#34;group_id&#34;: &#34;sg-0a1b2c3d4e5f60006&#34;,
+  &#34;vpc_id&#34;: &#34;vpc-0abc123def4567890&#34;,
+  &#34;open_rules&#34;: [
+    {
+      &#34;protocol&#34;: &#34;tcp&#34;,
+      &#34;port_range&#34;: &#34;8080&#34;,
+      &#34;sources&#34;: [
+        &#34;0.0.0.0/0&#34;
+      ]
+    }
+  ]
+}</pre>
+    <p class="res">arn:aws:ec2:us-east-1:123456789012:security-group/sg-0a1b2c3d4e5f60006</p>
+    <h3>How to fix it</h3>
+    <p>Remove all rules from the default security group.</p>
+    <ol><li>Delete all inbound rules from the default group.</li><li>Use purpose-built security groups for workloads.</li></ol>
+<p class="muted">Example command. CloudScan does not run it; review it before you do.</p><pre>aws ec2 revoke-security-group-ingress --group-id sg-0a1b2c3d4e5f60006 --region us-east-1 --ip-permissions &#39;IpProtocol=tcp,FromPort=8080,ToPort=8080,IpRanges=[{CidrIp=0.0.0.0/0}]&#39;</pre>    <p><b>Check the fix:</b> Rescan: the default group should have no IP-range rules.</p>
+    <h3>References</h3>
+    <ul><li><a href="https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html" rel="noopener noreferrer">Default security groups</a></li><li>CIS AWS Foundations Benchmark v1.4 5.3</li></ul>
+  </div>
+</details>
+<details class="finding sev-MEDIUM" >
+  <summary>
+    <div class="row1">
+      <span class="sev">Medium</span>
+      <span class="title">S3 bucket has no default encryption</span>
+      <span class="tag new">New</span>
+      <span class="tag">S3-003</span>
+    </div>
+    <div class="res">acme-new-analytics - us-east-1</div>
+  </summary>
+  <div class="body">
+    <p>No default server-side encryption configuration was found.</p>
+    <h3>Why it matters</h3><p>Objects written without encryption are stored in plaintext on disk, which weakens defence-in-depth and may violate compliance requirements. (AWS now encrypts new objects with SSE-S3 by default, but an explicit configuration is still required for audits and for KMS.)</p>
+    <h3>Evidence</h3><pre>{
+  &#34;encryption_configured&#34;: false
+}</pre>
+    <p class="res">arn:aws:s3:::acme-new-analytics</p>
+    <h3>How to fix it</h3>
+    <p>Configure default encryption (SSE-S3 or SSE-KMS).</p>
+    <ol><li>Enable default encryption with SSE-KMS for sensitive data, or SSE-S3 otherwise.</li><li>Re-encrypt existing objects if required by policy (e.g. S3 Batch Operations copy).</li></ol>
+<p class="muted">Example command. CloudScan does not run it; review it before you do.</p><pre>aws s3api put-bucket-encryption --bucket acme-new-analytics --server-side-encryption-configuration &#39;{&#34;Rules&#34;:[{&#34;ApplyServerSideEncryptionByDefault&#34;:{&#34;SSEAlgorithm&#34;:&#34;aws:kms&#34;}}]}&#39;</pre>    <p><b>Check the fix:</b> Rescan: the finding should disappear.</p>
+    <h3>References</h3>
+    <ul><li><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/default-bucket-encryption.html" rel="noopener noreferrer">Setting default bucket encryption</a></li><li>CIS AWS Foundations Benchmark v1.4 2.1.1</li></ul>
+  </div>
+</details>
+<details class="finding sev-MEDIUM" >
+  <summary>
+    <div class="row1">
+      <span class="sev">Medium</span>
+      <span class="title">S3 bucket versioning is not enabled</span>
+      <span class="tag ">Still open</span>
+      <span class="tag">S3-004</span>
+    </div>
+    <div class="res">acme-customer-exports - us-east-1</div>
+  </summary>
+  <div class="body">
+    <p>Bucket versioning is disabled.</p>
+    <h3>Why it matters</h3><p>Accidental or malicious deletes and overwrites cannot be undone, and ransomware-style destruction of data is harder to recover from.</p>
+    <h3>Severity adjusted from Low to Medium</h3>
+    <ul><li>Bucket is tagged data-classification=confidential (raised)</li></ul>
+    <h3>Evidence</h3><pre>{
+  &#34;versioning_status&#34;: &#34;Disabled&#34;
+}</pre>
+    <p class="res">arn:aws:s3:::acme-customer-exports</p>
+    <h3>How to fix it</h3>
+    <p>Enable versioning (and consider MFA Delete for critical buckets).</p>
+    <ol><li>Enable versioning on the bucket.</li><li>Add lifecycle rules to expire old versions and control cost.</li></ol>
+<p class="muted">Example command. CloudScan does not run it; review it before you do.</p><pre>aws s3api put-bucket-versioning --bucket acme-customer-exports --versioning-configuration Status=Enabled</pre>    <p><b>Check the fix:</b> Run &#39;aws s3api get-bucket-versioning --bucket acme-customer-exports&#39; and confirm Status is Enabled, then rescan.</p>
+    <h3>References</h3>
+    <ul><li><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/Versioning.html" rel="noopener noreferrer">Using versioning in S3 buckets</a></li><li>CIS AWS Foundations Benchmark v1.4 2.1.3</li></ul>
+  </div>
+</details>
+<details class="finding sev-MEDIUM" >
+  <summary>
+    <div class="row1">
+      <span class="sev">Medium</span>
+      <span class="title">S3 server access logging is disabled</span>
+      <span class="tag ">Still open</span>
+      <span class="tag">S3-005</span>
+    </div>
+    <div class="res">acme-customer-exports - us-east-1</div>
+  </summary>
+  <div class="body">
+    <p>Server access logging is disabled.</p>
+    <h3>Why it matters</h3><p>Without access logs, investigators cannot tell who accessed objects, which hampers incident response and compliance evidence.</p>
+    <h3>Severity adjusted from Low to Medium</h3>
+    <ul><li>Bucket is tagged data-classification=confidential (raised)</li></ul>
+    <h3>Evidence</h3><pre>{
+  &#34;logging_enabled&#34;: false
+}</pre>
+    <p class="res">arn:aws:s3:::acme-customer-exports</p>
+    <h3>How to fix it</h3>
+    <p>Enable server access logging to a dedicated, protected log bucket.</p>
+    <ol><li>Create a separate log bucket with Block Public Access and encryption.</li><li>Enable server access logging on this bucket targeting the log bucket.</li></ol>
+<p class="muted">Example command. CloudScan does not run it; review it before you do.</p><pre>aws s3api put-bucket-logging --bucket acme-customer-exports --bucket-logging-status &#39;{&#34;LoggingEnabled&#34;:{&#34;TargetBucket&#34;:&#34;&lt;log-bucket&gt;&#34;,&#34;TargetPrefix&#34;:&#34;acme-customer-exports/&#34;}}&#39;</pre>    <p><b>Check the fix:</b> Rescan: the finding should disappear.</p>
+    <h3>References</h3>
+    <ul><li><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/ServerLogs.html" rel="noopener noreferrer">Logging requests with server access logging</a></li><li>CIS AWS Foundations Benchmark v1.4 2.1.1</li></ul>
+  </div>
+</details>
+<details class="finding sev-LOW" >
+  <summary>
+    <div class="row1">
+      <span class="sev">Low</span>
+      <span class="title">Permissions are attached directly to an IAM user</span>
+      <span class="tag ">Still open</span>
+      <span class="tag">IAM-009</span>
+    </div>
+    <div class="res">alice.admin</div>
+  </summary>
+  <div class="body">
+    <p>Permissions are attached directly to the user instead of through a group or role.</p>
+    <h3>Why it matters</h3><p>Per-user permissions are hard to audit and tend to accumulate, causing privilege creep.</p>
+    <h3>Evidence</h3><pre>{
+  &#34;directly_attached_policies&#34;: [
+    &#34;AdministratorAccess&#34;
+  ]
+}</pre>
+    <p class="res">arn:aws:iam::123456789012:user/alice.admin</p>
+    <h3>How to fix it</h3>
+    <p>Move permissions to groups or roles.</p>
+    <ol><li>Create a group representing the job function and attach the policy there.</li><li>Add the user to the group and remove the direct attachment.</li></ol>
+<p class="muted">Example command. CloudScan does not run it; review it before you do.</p><pre>aws iam list-attached-user-policies --user-name alice.admin</pre>    <p><b>Check the fix:</b> Rescan: the finding should disappear.</p>
+    <h3>References</h3>
+    <ul><li><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html" rel="noopener noreferrer">Security best practices in IAM</a></li><li>CIS AWS Foundations Benchmark v1.4 1.15</li></ul>
+  </div>
+</details>
+<details class="finding sev-LOW" >
+  <summary>
+    <div class="row1">
+      <span class="sev">Low</span>
+      <span class="title">Permissions are attached directly to an IAM user</span>
+      <span class="tag ">Still open</span>
+      <span class="tag">IAM-009</span>
+    </div>
+    <div class="res">ci-deployer</div>
+  </summary>
+  <div class="body">
+    <p>Permissions are attached directly to the user instead of through a group or role.</p>
+    <h3>Why it matters</h3><p>Per-user permissions are hard to audit and tend to accumulate, causing privilege creep.</p>
+    <h3>Evidence</h3><pre>{
+  &#34;directly_attached_policies&#34;: [
+    &#34;ci-wildcard-policy&#34;
+  ]
+}</pre>
+    <p class="res">arn:aws:iam::123456789012:user/ci-deployer</p>
+    <h3>How to fix it</h3>
+    <p>Move permissions to groups or roles.</p>
+    <ol><li>Create a group representing the job function and attach the policy there.</li><li>Add the user to the group and remove the direct attachment.</li></ol>
+<p class="muted">Example command. CloudScan does not run it; review it before you do.</p><pre>aws iam list-attached-user-policies --user-name ci-deployer</pre>    <p><b>Check the fix:</b> Rescan: the finding should disappear.</p>
+    <h3>References</h3>
+    <ul><li><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html" rel="noopener noreferrer">Security best practices in IAM</a></li><li>CIS AWS Foundations Benchmark v1.4 1.15</li></ul>
+  </div>
+</details>
+<details class="finding sev-LOW" >
+  <summary>
+    <div class="row1">
+      <span class="sev">Low</span>
+      <span class="title">Permissions are attached directly to an IAM user</span>
+      <span class="tag ">Still open</span>
+      <span class="tag">IAM-009</span>
+    </div>
+    <div class="res">legacy-admin</div>
+  </summary>
+  <div class="body">
+    <p>Permissions are attached directly to the user instead of through a group or role.</p>
+    <h3>Why it matters</h3><p>Per-user permissions are hard to audit and tend to accumulate, causing privilege creep.</p>
+    <h3>Evidence</h3><pre>{
+  &#34;directly_attached_policies&#34;: [
+    &#34;full-access&#34;
+  ]
+}</pre>
+    <p class="res">arn:aws:iam::123456789012:user/legacy-admin</p>
+    <h3>How to fix it</h3>
+    <p>Move permissions to groups or roles.</p>
+    <ol><li>Create a group representing the job function and attach the policy there.</li><li>Add the user to the group and remove the direct attachment.</li></ol>
+<p class="muted">Example command. CloudScan does not run it; review it before you do.</p><pre>aws iam list-attached-user-policies --user-name legacy-admin</pre>    <p><b>Check the fix:</b> Rescan: the finding should disappear.</p>
+    <h3>References</h3>
+    <ul><li><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html" rel="noopener noreferrer">Security best practices in IAM</a></li><li>CIS AWS Foundations Benchmark v1.4 1.15</li></ul>
+  </div>
+</details>
+<details class="finding sev-LOW" >
+  <summary>
+    <div class="row1">
+      <span class="sev">Low</span>
+      <span class="title">CloudTrail log file validation is disabled</span>
+      <span class="tag new">New</span>
+      <span class="tag">LOG-003</span>
+    </div>
+    <div class="res">main-trail - us-east-1</div>
+  </summary>
+  <div class="body">
+    <p>Log file integrity validation is disabled.</p>
+    <h3>Why it matters</h3><p>Without validation, tampering with or deleting log files cannot be detected, weakening forensic evidence.</p>
+    <h3>Evidence</h3><pre>{
+  &#34;log_file_validation_enabled&#34;: false
+}</pre>
+    <p class="res">arn:aws:cloudtrail:us-east-1:123456789012:trail/main-trail</p>
+    <h3>How to fix it</h3>
+    <p>Enable log file validation.</p>
+    <ol><li>Enable log file validation on the trail.</li></ol>
+<p class="muted">Example command. CloudScan does not run it; review it before you do.</p><pre>aws cloudtrail update-trail --name main-trail --enable-log-file-validation</pre>    <p><b>Check the fix:</b> Rescan: the finding should disappear.</p>
+    <h3>References</h3>
+    <ul><li><a href="https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-log-file-validation-intro.html" rel="noopener noreferrer">Log file integrity validation</a></li><li>CIS AWS Foundations Benchmark v1.4 3.2</li></ul>
+  </div>
+</details>
+<details class="finding sev-LOW" >
+  <summary>
+    <div class="row1">
+      <span class="sev">Low</span>
+      <span class="title">S3 bucket versioning is not enabled</span>
+      <span class="tag ">Still open</span>
+      <span class="tag">S3-004</span>
+    </div>
+    <div class="res">acme-app-logs - us-east-1</div>
+  </summary>
+  <div class="body">
+    <p>Bucket versioning is suspended.</p>
+    <h3>Why it matters</h3><p>Accidental or malicious deletes and overwrites cannot be undone, and ransomware-style destruction of data is harder to recover from.</p>
+    <h3>Evidence</h3><pre>{
+  &#34;versioning_status&#34;: &#34;Suspended&#34;
+}</pre>
+    <p class="res">arn:aws:s3:::acme-app-logs</p>
+    <h3>How to fix it</h3>
+    <p>Enable versioning (and consider MFA Delete for critical buckets).</p>
+    <ol><li>Enable versioning on the bucket.</li><li>Add lifecycle rules to expire old versions and control cost.</li></ol>
+<p class="muted">Example command. CloudScan does not run it; review it before you do.</p><pre>aws s3api put-bucket-versioning --bucket acme-app-logs --versioning-configuration Status=Enabled</pre>    <p><b>Check the fix:</b> Run &#39;aws s3api get-bucket-versioning --bucket acme-app-logs&#39; and confirm Status is Enabled, then rescan.</p>
+    <h3>References</h3>
+    <ul><li><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/Versioning.html" rel="noopener noreferrer">Using versioning in S3 buckets</a></li><li>CIS AWS Foundations Benchmark v1.4 2.1.3</li></ul>
+  </div>
+</details>
+<details class="finding sev-LOW" >
+  <summary>
+    <div class="row1">
+      <span class="sev">Low</span>
+      <span class="title">S3 bucket versioning is not enabled</span>
+      <span class="tag new">New</span>
+      <span class="tag">S3-004</span>
+    </div>
+    <div class="res">acme-new-analytics - us-east-1</div>
+  </summary>
+  <div class="body">
+    <p>Bucket versioning is disabled.</p>
+    <h3>Why it matters</h3><p>Accidental or malicious deletes and overwrites cannot be undone, and ransomware-style destruction of data is harder to recover from.</p>
+    <h3>Evidence</h3><pre>{
+  &#34;versioning_status&#34;: &#34;Disabled&#34;
+}</pre>
+    <p class="res">arn:aws:s3:::acme-new-analytics</p>
+    <h3>How to fix it</h3>
+    <p>Enable versioning (and consider MFA Delete for critical buckets).</p>
+    <ol><li>Enable versioning on the bucket.</li><li>Add lifecycle rules to expire old versions and control cost.</li></ol>
+<p class="muted">Example command. CloudScan does not run it; review it before you do.</p><pre>aws s3api put-bucket-versioning --bucket acme-new-analytics --versioning-configuration Status=Enabled</pre>    <p><b>Check the fix:</b> Run &#39;aws s3api get-bucket-versioning --bucket acme-new-analytics&#39; and confirm Status is Enabled, then rescan.</p>
+    <h3>References</h3>
+    <ul><li><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/Versioning.html" rel="noopener noreferrer">Using versioning in S3 buckets</a></li><li>CIS AWS Foundations Benchmark v1.4 2.1.3</li></ul>
+  </div>
+</details>
+<details class="finding sev-LOW" >
+  <summary>
+    <div class="row1">
+      <span class="sev">Low</span>
+      <span class="title">S3 server access logging is disabled</span>
+      <span class="tag ">Still open</span>
+      <span class="tag">S3-005</span>
+    </div>
+    <div class="res">acme-app-logs - us-east-1</div>
+  </summary>
+  <div class="body">
+    <p>Server access logging is disabled.</p>
+    <h3>Why it matters</h3><p>Without access logs, investigators cannot tell who accessed objects, which hampers incident response and compliance evidence.</p>
+    <h3>Evidence</h3><pre>{
+  &#34;logging_enabled&#34;: false
+}</pre>
+    <p class="res">arn:aws:s3:::acme-app-logs</p>
+    <h3>How to fix it</h3>
+    <p>Enable server access logging to a dedicated, protected log bucket.</p>
+    <ol><li>Create a separate log bucket with Block Public Access and encryption.</li><li>Enable server access logging on this bucket targeting the log bucket.</li></ol>
+<p class="muted">Example command. CloudScan does not run it; review it before you do.</p><pre>aws s3api put-bucket-logging --bucket acme-app-logs --bucket-logging-status &#39;{&#34;LoggingEnabled&#34;:{&#34;TargetBucket&#34;:&#34;&lt;log-bucket&gt;&#34;,&#34;TargetPrefix&#34;:&#34;acme-app-logs/&#34;}}&#39;</pre>    <p><b>Check the fix:</b> Rescan: the finding should disappear.</p>
+    <h3>References</h3>
+    <ul><li><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/ServerLogs.html" rel="noopener noreferrer">Logging requests with server access logging</a></li><li>CIS AWS Foundations Benchmark v1.4 2.1.1</li></ul>
+  </div>
+</details>
+<details class="finding sev-LOW" >
+  <summary>
+    <div class="row1">
+      <span class="sev">Low</span>
+      <span class="title">S3 server access logging is disabled</span>
+      <span class="tag new">New</span>
+      <span class="tag">S3-005</span>
+    </div>
+    <div class="res">acme-new-analytics - us-east-1</div>
+  </summary>
+  <div class="body">
+    <p>Server access logging is disabled.</p>
+    <h3>Why it matters</h3><p>Without access logs, investigators cannot tell who accessed objects, which hampers incident response and compliance evidence.</p>
+    <h3>Evidence</h3><pre>{
+  &#34;logging_enabled&#34;: false
+}</pre>
+    <p class="res">arn:aws:s3:::acme-new-analytics</p>
+    <h3>How to fix it</h3>
+    <p>Enable server access logging to a dedicated, protected log bucket.</p>
+    <ol><li>Create a separate log bucket with Block Public Access and encryption.</li><li>Enable server access logging on this bucket targeting the log bucket.</li></ol>
+<p class="muted">Example command. CloudScan does not run it; review it before you do.</p><pre>aws s3api put-bucket-logging --bucket acme-new-analytics --bucket-logging-status &#39;{&#34;LoggingEnabled&#34;:{&#34;TargetBucket&#34;:&#34;&lt;log-bucket&gt;&#34;,&#34;TargetPrefix&#34;:&#34;acme-new-analytics/&#34;}}&#39;</pre>    <p><b>Check the fix:</b> Rescan: the finding should disappear.</p>
+    <h3>References</h3>
+    <ul><li><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/ServerLogs.html" rel="noopener noreferrer">Logging requests with server access logging</a></li><li>CIS AWS Foundations Benchmark v1.4 2.1.1</li></ul>
+  </div>
+</details>
+
+<h2>Resolved since the previous scan</h2>
+<ul class="resolved"><li><span class="ok">Resolved</span> - IAM console user has no MFA on <span class="res">alice.admin</span> (Critical). The resource still exists and no longer matches this rule.</li><li><span class="ok">Resolved</span> - Root user has no MFA on <span class="res">AWS account 123456789012</span> (Critical). The resource still exists and no longer matches this rule.</li><li><span class="ok">Resolved</span> - S3 bucket is publicly accessible on <span class="res">acme-customer-exports</span> (Critical). The resource still exists and no longer matches this rule.</li><li><span class="ok">Resolved</span> - S3 Block Public Access is not fully enabled on <span class="res">acme-customer-exports</span> (Critical). The resource still exists and no longer matches this rule.</li><li><span class="ok">Resolved</span> - IAM access key is older than the rotation limit on <span class="res">alice.admin</span> (High). The resource still exists and no longer matches this rule.</li><li><span class="ok">Resolved</span> - CloudTrail is not logging on <span class="res">AWS account 123456789012</span> (High). The resource still exists and no longer matches this rule.</li><li><span class="ok">Resolved</span> - SSH (port 22) is open to the internet on <span class="res">web-sg</span> (High). The resource still exists and no longer matches this rule.</li><li><span class="ok">Resolved</span> - All ports and protocols are open to the internet on <span class="res">debug-all</span> (High). The resource no longer exists.</li><li><span class="ok">Resolved</span> - S3 bucket has no default encryption on <span class="res">acme-customer-exports</span> (High). The resource still exists and no longer matches this rule.</li></ul>
+
+<footer>
+<p>CloudScan only reads configuration. It never changes cloud resources, and the commands shown in remediation guidance are suggestions that you must review and run yourself.</p>
+<p>23 rules evaluated.</p>
+</footer>
+</main>
+</body>
+</html>

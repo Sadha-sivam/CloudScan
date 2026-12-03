@@ -1,0 +1,195 @@
+[
+  {
+    "id": "KMS-001",
+    "title": "KMS key is scheduled for deletion",
+    "description": "A customer-managed key is in PendingDeletion.",
+    "service": "KMS",
+    "category": "Availability",
+    "severity": "MEDIUM",
+    "provider": "aws",
+    "resource_type": "kms_key",
+    "check": "kms_pending_deletion",
+    "params": {},
+    "requires": [
+      "kms:ListKeys",
+      "kms:DescribeKey"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "Data encrypted under the key becomes permanently unrecoverable when deletion completes.",
+    "remediation": {
+      "summary": "Cancel the deletion if the key is still needed.",
+      "steps": [
+        "Cancel the deletion if the key is still needed."
+      ],
+      "cli_example": "aws kms cancel-key-deletion --key-id {key_id} --region {region}",
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: kmsdel",
+        "url": "https://docs.aws.amazon.com/kms/latest/developerguide/deleting-keys.html"
+      }
+    ],
+    "benchmarks": [],
+    "risk_modifiers": [],
+    "enabled": true
+  },
+  {
+    "id": "KMS-002",
+    "title": "KMS key rotation is disabled",
+    "description": "Automatic rotation is off for an enabled symmetric customer-managed key.",
+    "service": "KMS",
+    "category": "Key management",
+    "severity": "MEDIUM",
+    "provider": "aws",
+    "resource_type": "kms_key",
+    "check": "kms_rotation",
+    "params": {},
+    "requires": [
+      "kms:ListKeys",
+      "kms:DescribeKey",
+      "kms:GetKeyRotationStatus"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "Long-lived key material increases exposure if compromised.",
+    "remediation": {
+      "summary": "Enable automatic key rotation.",
+      "steps": [
+        "Enable automatic key rotation."
+      ],
+      "cli_example": "aws kms enable-key-rotation --key-id {key_id} --region {region}",
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: kmsrot",
+        "url": "https://docs.aws.amazon.com/kms/latest/developerguide/rotate-keys.html"
+      }
+    ],
+    "benchmarks": [
+      "CIS AWS Foundations 3.8"
+    ],
+    "risk_modifiers": [],
+    "enabled": true
+  },
+  {
+    "id": "KMS-003",
+    "title": "KMS key policy allows any principal",
+    "description": "The key policy has Principal '*' without a restricting condition.",
+    "service": "KMS",
+    "category": "Dangerous policy",
+    "severity": "CRITICAL",
+    "provider": "aws",
+    "resource_type": "kms_key",
+    "check": "kms_policy_public",
+    "params": {},
+    "requires": [
+      "kms:ListKeys",
+      "kms:GetKeyPolicy"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "Any AWS principal may use the key.",
+    "remediation": {
+      "summary": "Restrict the principal or add kms:CallerAccount / kms:ViaService conditions.",
+      "steps": [
+        "Restrict the principal or add kms:CallerAccount / kms:ViaService conditions."
+      ],
+      "cli_example": null,
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: kmspol",
+        "url": "https://docs.aws.amazon.com/kms/latest/developerguide/key-policies.html"
+      }
+    ],
+    "benchmarks": [],
+    "risk_modifiers": [],
+    "enabled": true
+  },
+  {
+    "id": "KMS-004",
+    "title": "KMS key policy grants another AWS account access",
+    "description": "The key policy allows other accounts (not trusted).",
+    "service": "KMS",
+    "category": "Cross-account access",
+    "severity": "MEDIUM",
+    "provider": "aws",
+    "resource_type": "kms_key",
+    "check": "kms_cross_account",
+    "params": {},
+    "requires": [
+      "kms:ListKeys",
+      "kms:GetKeyPolicy"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "Another account can use the key to decrypt your data.",
+    "remediation": {
+      "summary": "Confirm the account is intended; add to trusted_account_ids if so.",
+      "steps": [
+        "Confirm the account is intended; add to trusted_account_ids if so."
+      ],
+      "cli_example": null,
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: kmspol",
+        "url": "https://docs.aws.amazon.com/kms/latest/developerguide/key-policies.html"
+      }
+    ],
+    "benchmarks": [],
+    "risk_modifiers": [],
+    "enabled": true
+  },
+  {
+    "id": "KMS-005",
+    "title": "KMS key has grants to other AWS accounts",
+    "description": "Grants give principals in other accounts use of the key.",
+    "service": "KMS",
+    "category": "Cross-account access",
+    "severity": "MEDIUM",
+    "provider": "aws",
+    "resource_type": "kms_key",
+    "check": "kms_external_grants",
+    "params": {},
+    "requires": [
+      "kms:ListKeys",
+      "kms:ListGrants"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "Grants bypass key policy review and are easy to forget.",
+    "remediation": {
+      "summary": "Retire grants that are no longer needed.",
+      "steps": [
+        "Retire grants that are no longer needed."
+      ],
+      "cli_example": null,
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: kmsgr",
+        "url": "https://docs.aws.amazon.com/kms/latest/developerguide/grants.html"
+      }
+    ],
+    "benchmarks": [],
+    "risk_modifiers": [
+      {
+        "when": "unconstrained",
+        "delta": 1
+      }
+    ],
+    "enabled": true
+  }
+]

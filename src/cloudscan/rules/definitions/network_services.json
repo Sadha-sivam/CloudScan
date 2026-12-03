@@ -1,0 +1,205 @@
+[
+  {
+    "id": "ELB-001",
+    "title": "Load balancer has an HTTP listener without HTTPS redirect",
+    "description": "A listener serves HTTP and does not redirect to HTTPS.",
+    "service": "ELB",
+    "category": "Encryption in transit",
+    "severity": "MEDIUM",
+    "provider": "aws",
+    "resource_type": "load_balancer",
+    "check": "elb_http_listener",
+    "params": {},
+    "requires": [
+      "elbv2:DescribeLoadBalancers",
+      "elbv2:DescribeListeners"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "Traffic and session cookies are exposed in clear text.",
+    "remediation": {
+      "summary": "Redirect HTTP to HTTPS.",
+      "steps": [
+        "Redirect HTTP to HTTPS."
+      ],
+      "cli_example": null,
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: elbredir",
+        "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-listeners.html"
+      }
+    ],
+    "benchmarks": [],
+    "risk_modifiers": [
+      {
+        "when": "internet_facing",
+        "delta": 1
+      }
+    ],
+    "enabled": true
+  },
+  {
+    "id": "ELB-002",
+    "title": "Load balancer TLS policy allows TLS 1.0/1.1",
+    "description": "A listener's security policy still supports TLS 1.0 or 1.1 (determined from DescribeSSLPolicies).",
+    "service": "ELB",
+    "category": "Encryption in transit",
+    "severity": "MEDIUM",
+    "provider": "aws",
+    "resource_type": "load_balancer",
+    "check": "elb_weak_tls",
+    "params": {},
+    "requires": [
+      "elbv2:DescribeLoadBalancers",
+      "elbv2:DescribeListeners",
+      "elbv2:DescribeSSLPolicies"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "Legacy protocols have known weaknesses.",
+    "remediation": {
+      "summary": "Select a TLS 1.2+ policy such as ELBSecurityPolicy-TLS13-1-2-2021-06.",
+      "steps": [
+        "Select a TLS 1.2+ policy such as ELBSecurityPolicy-TLS13-1-2-2021-06."
+      ],
+      "cli_example": null,
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: elbpol",
+        "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html"
+      }
+    ],
+    "benchmarks": [],
+    "risk_modifiers": [],
+    "enabled": true
+  },
+  {
+    "id": "ELB-003",
+    "title": "Internet-facing load balancer exposes administrative or database ports",
+    "description": "An internet-facing load balancer listens on ports normally used for SSH, RDP, databases or admin services.",
+    "service": "ELB",
+    "category": "Network exposure",
+    "severity": "HIGH",
+    "provider": "aws",
+    "resource_type": "load_balancer",
+    "check": "elb_admin_port_exposed",
+    "params": {},
+    "requires": [
+      "elbv2:DescribeLoadBalancers",
+      "elbv2:DescribeListeners"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "Internal services are reachable from the internet.",
+    "remediation": {
+      "summary": "Make the load balancer internal or remove the listener.",
+      "steps": [
+        "Make the load balancer internal or remove the listener."
+      ],
+      "cli_example": null,
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: sg",
+        "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html"
+      }
+    ],
+    "benchmarks": [],
+    "risk_modifiers": [],
+    "enabled": true
+  },
+  {
+    "id": "MSG-001",
+    "title": "SNS topic or SQS queue policy allows any principal",
+    "description": "The resource policy has Principal '*' without a source restriction.",
+    "service": "SNS/SQS",
+    "category": "Dangerous policy",
+    "severity": "HIGH",
+    "provider": "aws",
+    "resource_type": "messaging_resource",
+    "check": "msg_policy_public",
+    "params": {},
+    "requires": [
+      "sns:ListTopics",
+      "sns:GetTopicAttributes",
+      "sqs:ListQueues",
+      "sqs:GetQueueAttributes"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "Anyone may publish to, subscribe to or read from the resource.",
+    "remediation": {
+      "summary": "Restrict the principal or add aws:SourceArn / aws:SourceAccount conditions.",
+      "steps": [
+        "Restrict the principal or add aws:SourceArn / aws:SourceAccount conditions."
+      ],
+      "cli_example": null,
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: snssec",
+        "url": "https://docs.aws.amazon.com/sns/latest/dg/sns-security-best-practices.html"
+      },
+      {
+        "title": "AWS documentation: sqssec",
+        "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-security-best-practices.html"
+      }
+    ],
+    "benchmarks": [],
+    "risk_modifiers": [],
+    "enabled": true
+  },
+  {
+    "id": "MSG-002",
+    "title": "SNS topic or SQS queue policy grants another AWS account access",
+    "description": "The policy allows other accounts (not trusted).",
+    "service": "SNS/SQS",
+    "category": "Cross-account access",
+    "severity": "MEDIUM",
+    "provider": "aws",
+    "resource_type": "messaging_resource",
+    "check": "msg_cross_account",
+    "params": {},
+    "requires": [
+      "sns:ListTopics",
+      "sns:GetTopicAttributes",
+      "sqs:ListQueues",
+      "sqs:GetQueueAttributes"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "Another account can use the resource.",
+    "remediation": {
+      "summary": "Confirm the account is intended.",
+      "steps": [
+        "Confirm the account is intended."
+      ],
+      "cli_example": null,
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: snssec",
+        "url": "https://docs.aws.amazon.com/sns/latest/dg/sns-security-best-practices.html"
+      },
+      {
+        "title": "AWS documentation: sqssec",
+        "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-security-best-practices.html"
+      }
+    ],
+    "benchmarks": [],
+    "risk_modifiers": [],
+    "enabled": true
+  }
+]

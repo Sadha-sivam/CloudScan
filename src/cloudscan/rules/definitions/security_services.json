@@ -1,0 +1,150 @@
+[
+  {
+    "id": "SVC-001",
+    "title": "GuardDuty is not enabled in region",
+    "description": "No active GuardDuty detector exists in the region.",
+    "service": "GuardDuty",
+    "category": "Detection coverage",
+    "severity": "MEDIUM",
+    "provider": "aws",
+    "resource_type": "regional_setting",
+    "check": "guardduty_disabled",
+    "params": {},
+    "requires": [
+      "guardduty:ListDetectors",
+      "guardduty:GetDetector"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "Threat detection (credential abuse, crypto-mining, malware) is absent.",
+    "remediation": {
+      "summary": "Enable GuardDuty in every region you use or may be abused in.",
+      "steps": [
+        "Enable GuardDuty in every region you use or may be abused in."
+      ],
+      "cli_example": "aws guardduty create-detector --enable --region {region}",
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: gd",
+        "url": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_settingup.html"
+      }
+    ],
+    "benchmarks": [],
+    "risk_modifiers": [],
+    "enabled": true
+  },
+  {
+    "id": "SVC-002",
+    "title": "Security Hub is not enabled in region",
+    "description": "AWS Security Hub is not enabled in the region.",
+    "service": "Security Hub",
+    "category": "Detection coverage",
+    "severity": "LOW",
+    "provider": "aws",
+    "resource_type": "regional_setting",
+    "check": "securityhub_disabled",
+    "params": {},
+    "requires": [
+      "securityhub:DescribeHub"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "No aggregated security posture or standards checks.",
+    "remediation": {
+      "summary": "Enable Security Hub and the AWS Foundational Security Best Practices standard.",
+      "steps": [
+        "Enable Security Hub and the AWS Foundational Security Best Practices standard."
+      ],
+      "cli_example": null,
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: sh",
+        "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-settingup.html"
+      }
+    ],
+    "benchmarks": [],
+    "risk_modifiers": [],
+    "enabled": true
+  },
+  {
+    "id": "SVC-003",
+    "title": "AWS Config is not recording in region",
+    "description": "No AWS Config recorder is actively recording in the region.",
+    "service": "AWS Config",
+    "category": "Detection coverage",
+    "severity": "MEDIUM",
+    "provider": "aws",
+    "resource_type": "regional_setting",
+    "check": "config_disabled",
+    "params": {},
+    "requires": [
+      "config:DescribeConfigurationRecorders",
+      "config:DescribeConfigurationRecorderStatus"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "Configuration changes cannot be audited or evaluated.",
+    "remediation": {
+      "summary": "Enable the configuration recorder and a delivery channel.",
+      "steps": [
+        "Enable the configuration recorder and a delivery channel."
+      ],
+      "cli_example": null,
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: cfg",
+        "url": "https://docs.aws.amazon.com/config/latest/developerguide/gs-console.html"
+      }
+    ],
+    "benchmarks": [],
+    "risk_modifiers": [],
+    "enabled": true
+  },
+  {
+    "id": "BKP-001",
+    "title": "No AWS Backup plan in a region with backup-able resources",
+    "description": "The region has RDS databases or attached EBS volumes but no AWS Backup plan (other backup tooling is not detected).",
+    "service": "AWS Backup",
+    "category": "Resilience",
+    "severity": "LOW",
+    "provider": "aws",
+    "resource_type": "regional_setting",
+    "check": "backup_no_plan",
+    "params": {},
+    "requires": [
+      "backup:ListBackupPlans",
+      "rds:DescribeDBInstances",
+      "ec2:DescribeVolumes"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "Resources may have no centrally managed, protected backups.",
+    "remediation": {
+      "summary": "Create a backup plan covering these resources, or suppress with an exclusion if another tool is used.",
+      "steps": [
+        "Create a backup plan covering these resources, or suppress with an exclusion if another tool is used."
+      ],
+      "cli_example": null,
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: backup",
+        "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/whatisbackup.html"
+      }
+    ],
+    "benchmarks": [],
+    "risk_modifiers": [],
+    "enabled": true
+  }
+]

@@ -1,0 +1,414 @@
+[
+  {
+    "id": "IAM-010",
+    "title": "IAM password policy is weak or missing",
+    "description": "The account password policy is missing or does not meet minimum length (14), complexity and reuse-prevention (24) requirements. Thresholds are configurable.",
+    "service": "IAM",
+    "category": "Credential hygiene",
+    "severity": "MEDIUM",
+    "provider": "aws",
+    "resource_type": "aws_account",
+    "check": "iam_password_policy",
+    "params": {
+      "min_length": 14,
+      "min_reuse_prevention": 24
+    },
+    "requires": [
+      "iam:GetAccountPasswordPolicy"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "Weak passwords for console users are easier to guess or brute force.",
+    "remediation": {
+      "summary": "Set a password policy with minimum length 14, all four character classes and reuse prevention of 24.",
+      "steps": [
+        "Set a password policy with minimum length 14, all four character classes and reuse prevention of 24.",
+        "Prefer federated sign-in/SSO and MFA over IAM passwords."
+      ],
+      "cli_example": "aws iam update-account-password-policy --minimum-password-length 14 --require-symbols --require-numbers --require-uppercase-characters --require-lowercase-characters --password-reuse-prevention 24",
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: iampw",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_passwords_account-policy.html"
+      }
+    ],
+    "benchmarks": [
+      "CIS AWS Foundations 1.8-1.11"
+    ],
+    "risk_modifiers": [],
+    "enabled": true
+  },
+  {
+    "id": "IAM-011",
+    "title": "IAM user has an unused console password",
+    "description": "The user has a console password that has not been used for more than 90 days (or never, since it was created more than 90 days ago).",
+    "service": "IAM",
+    "category": "Credential hygiene",
+    "severity": "LOW",
+    "provider": "aws",
+    "resource_type": "iam_user",
+    "check": "iam_unused_password",
+    "params": {
+      "max_days": 90
+    },
+    "requires": [
+      "iam:GenerateCredentialReport",
+      "iam:GetCredentialReport",
+      "iam:ListUsers",
+      "iam:GetLoginProfile"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "Dormant credentials are rarely monitored and are an easy foothold if leaked.",
+    "remediation": {
+      "summary": "Confirm the user still needs console access.",
+      "steps": [
+        "Confirm the user still needs console access.",
+        "Delete the login profile for dormant users."
+      ],
+      "cli_example": "aws iam delete-login-profile --user-name {user_name}",
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: iamrep",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_finding-unused.html"
+      }
+    ],
+    "benchmarks": [
+      "CIS AWS Foundations 1.12"
+    ],
+    "risk_modifiers": [],
+    "enabled": true
+  },
+  {
+    "id": "IAM-012",
+    "title": "IAM access key unused for 90+ days",
+    "description": "An active access key has not been used for more than 90 days (or never used since creation more than 90 days ago).",
+    "service": "IAM",
+    "category": "Credential hygiene",
+    "severity": "MEDIUM",
+    "provider": "aws",
+    "resource_type": "iam_user",
+    "check": "iam_unused_key",
+    "params": {
+      "max_days": 90
+    },
+    "requires": [
+      "iam:ListUsers",
+      "iam:ListAccessKeys",
+      "iam:GetAccessKeyLastUsed"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "Forgotten long-lived keys are a common source of leaked-credential incidents.",
+    "remediation": {
+      "summary": "Confirm with the owner that the key is not needed.",
+      "steps": [
+        "Confirm with the owner that the key is not needed.",
+        "Deactivate, observe, then delete the key."
+      ],
+      "cli_example": "aws iam update-access-key --user-name {user_name} --access-key-id {access_key_id} --status Inactive",
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: iamkeys",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html"
+      },
+      {
+        "title": "AWS documentation: iamrep",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_finding-unused.html"
+      }
+    ],
+    "benchmarks": [
+      "CIS AWS Foundations 1.12"
+    ],
+    "risk_modifiers": [],
+    "enabled": true
+  },
+  {
+    "id": "IAM-013",
+    "title": "Inactive IAM access key has not been deleted",
+    "description": "The user has access keys in the Inactive state that were never deleted.",
+    "service": "IAM",
+    "category": "Credential hygiene",
+    "severity": "LOW",
+    "provider": "aws",
+    "resource_type": "iam_user",
+    "check": "iam_inactive_key",
+    "params": {},
+    "requires": [
+      "iam:ListUsers",
+      "iam:ListAccessKeys"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "Inactive keys can be re-enabled by anyone with iam:UpdateAccessKey, and clutter the audit surface.",
+    "remediation": {
+      "summary": "Delete inactive keys that are confirmed unnecessary.",
+      "steps": [
+        "Delete inactive keys that are confirmed unnecessary."
+      ],
+      "cli_example": "aws iam delete-access-key --user-name {user_name} --access-key-id {access_key_id}",
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: iamkeys",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html"
+      }
+    ],
+    "benchmarks": [],
+    "risk_modifiers": [],
+    "enabled": true
+  },
+  {
+    "id": "IAM-014",
+    "title": "Identity has IAM privilege-escalation permissions",
+    "description": "Policies attached to the user or role allow documented IAM escalation paths (for example iam:CreatePolicyVersion, iam:PassRole with ec2:RunInstances) on all resources. Static analysis of policy documents; SCPs, permission boundaries and conditions are not evaluated, so confidence is medium.",
+    "service": "IAM",
+    "category": "Excessive permissions",
+    "severity": "HIGH",
+    "provider": "aws",
+    "resource_type": "iam_user,iam_role",
+    "check": "iam_privesc",
+    "params": {},
+    "requires": [
+      "iam:*"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "An identity with these permissions can grant itself administrator access.",
+    "remediation": {
+      "summary": "Remove the listed permissions or scope them to specific resources.",
+      "steps": [
+        "Remove the listed permissions or scope them to specific resources.",
+        "Add a permissions boundary to limit what the identity can grant.",
+        "Use Access Analyzer policy validation and review CloudTrail for use of these actions."
+      ],
+      "cli_example": null,
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: iambp",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"
+      },
+      {
+        "title": "AWS documentation: passrole",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_passrole.html"
+      }
+    ],
+    "benchmarks": [],
+    "risk_modifiers": [],
+    "enabled": true
+  },
+  {
+    "id": "IAM-015",
+    "title": "Identity has service-wide wildcard permissions on all resources",
+    "description": "A policy allows '<service>:*' on every resource (for example s3:* or iam:*) without being full administrator access.",
+    "service": "IAM",
+    "category": "Excessive permissions",
+    "severity": "MEDIUM",
+    "provider": "aws",
+    "resource_type": "iam_user,iam_role",
+    "check": "iam_service_wildcard",
+    "params": {},
+    "requires": [
+      "iam:*"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "Far more access than any single job needs; compromise has a large blast radius.",
+    "remediation": {
+      "summary": "Replace the wildcard with the specific actions and resources required.",
+      "steps": [
+        "Replace the wildcard with the specific actions and resources required.",
+        "Use IAM Access Analyzer's generated least-privilege policies."
+      ],
+      "cli_example": null,
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: iambp",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"
+      }
+    ],
+    "benchmarks": [],
+    "risk_modifiers": [
+      {
+        "when": "high_impact_service",
+        "delta": 1
+      }
+    ],
+    "enabled": true
+  },
+  {
+    "id": "IAM-016",
+    "title": "IAM role trust policy allows any principal",
+    "description": "The role's trust policy has an Allow statement with Principal '*' and no Condition.",
+    "service": "IAM",
+    "category": "Dangerous trust policy",
+    "severity": "CRITICAL",
+    "provider": "aws",
+    "resource_type": "iam_role",
+    "check": "iam_role_public_trust",
+    "params": {},
+    "requires": [
+      "iam:ListRoles"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "Any AWS account (or user) can attempt to assume the role; only the role's own permissions limit the damage.",
+    "remediation": {
+      "summary": "Replace '*' with the specific accounts or roles that need access.",
+      "steps": [
+        "Replace '*' with the specific accounts or roles that need access.",
+        "Add conditions such as aws:PrincipalOrgID or sts:ExternalId."
+      ],
+      "cli_example": "aws iam update-assume-role-policy --role-name {role_name} --policy-document file://trust.json",
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: confused",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/confused-deputy.html"
+      },
+      {
+        "title": "AWS documentation: iambp",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"
+      }
+    ],
+    "benchmarks": [],
+    "risk_modifiers": [],
+    "enabled": true
+  },
+  {
+    "id": "IAM-017",
+    "title": "IAM role trusts another AWS account without ExternalId or organization condition",
+    "description": "The role can be assumed by other AWS accounts (not marked trusted) and the trust statement has no sts:ExternalId, MFA or aws:PrincipalOrgID condition.",
+    "service": "IAM",
+    "category": "Cross-account access",
+    "severity": "MEDIUM",
+    "provider": "aws",
+    "resource_type": "iam_role",
+    "check": "iam_role_cross_account_trust",
+    "params": {},
+    "requires": [
+      "iam:ListRoles"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "Exposes the role to the confused-deputy problem and to compromise of the other account.",
+    "remediation": {
+      "summary": "Confirm the account is intended and add it to trusted_account_ids if so.",
+      "steps": [
+        "Confirm the account is intended and add it to trusted_account_ids if so.",
+        "For third parties require sts:ExternalId; for your organization use aws:PrincipalOrgID."
+      ],
+      "cli_example": null,
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: extid",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_create_for-user_externalid.html"
+      },
+      {
+        "title": "AWS documentation: confused",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/confused-deputy.html"
+      }
+    ],
+    "benchmarks": [],
+    "risk_modifiers": [],
+    "enabled": true
+  },
+  {
+    "id": "IAM-018",
+    "title": "Service role has administrator or escalation permissions",
+    "description": "A role assumable by an AWS service (Lambda, EC2, ECS tasks, ...) has AdministratorAccess-equivalent or privilege-escalation permissions.",
+    "service": "IAM",
+    "category": "Excessive permissions",
+    "severity": "HIGH",
+    "provider": "aws",
+    "resource_type": "iam_role",
+    "check": "iam_service_role_excessive",
+    "params": {},
+    "requires": [
+      "iam:*"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "Code running in that service (including through a vulnerability) inherits full control of the account.",
+    "remediation": {
+      "summary": "Replace the policy with least-privilege permissions for the workload.",
+      "steps": [
+        "Replace the policy with least-privilege permissions for the workload."
+      ],
+      "cli_example": null,
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: iambp",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"
+      }
+    ],
+    "benchmarks": [],
+    "risk_modifiers": [],
+    "enabled": true
+  },
+  {
+    "id": "IAM-019",
+    "title": "Identity can read every secret and parameter",
+    "description": "A policy allows secretsmanager:GetSecretValue or ssm:GetParameter* on all resources.",
+    "service": "IAM",
+    "category": "Excessive permissions",
+    "severity": "MEDIUM",
+    "provider": "aws",
+    "resource_type": "iam_user,iam_role",
+    "check": "iam_secrets_read_all",
+    "params": {},
+    "requires": [
+      "iam:*"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "Compromise of the identity exposes every secret in the account.",
+    "remediation": {
+      "summary": "Scope secret access to the specific secret ARNs or parameter paths the workload needs.",
+      "steps": [
+        "Scope secret access to the specific secret ARNs or parameter paths the workload needs."
+      ],
+      "cli_example": null,
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: smpol",
+        "url": "https://docs.aws.amazon.com/secretsmanager/latest/userguide/auth-and-access_resource-policies.html"
+      },
+      {
+        "title": "AWS documentation: iambp",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"
+      }
+    ],
+    "benchmarks": [],
+    "risk_modifiers": [],
+    "enabled": true
+  }
+]

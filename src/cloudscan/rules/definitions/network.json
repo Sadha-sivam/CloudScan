@@ -1,0 +1,270 @@
+[
+  {
+    "id": "NET-001",
+    "title": "SSH (port 22) is open to the internet",
+    "description": "A security group allows inbound TCP 22 from 0.0.0.0/0 or ::/0.",
+    "service": "EC2",
+    "category": "Network exposure",
+    "severity": "HIGH",
+    "provider": "aws",
+    "resource_type": "security_group",
+    "check": "sg_ssh_open",
+    "params": {},
+    "evidence_requirements": [
+      "Offending ingress rules",
+      "Security group ID and usage"
+    ],
+    "impact": "Internet-wide SSH is continuously scanned and brute-forced. A weak key or an unpatched SSH daemon leads directly to host compromise.",
+    "remediation": {
+      "summary": "Restrict SSH to known IP ranges or remove it in favour of AWS Systems Manager Session Manager.",
+      "steps": [
+        "Replace 0.0.0.0/0 with a specific admin CIDR or a VPN range.",
+        "Better: use Session Manager and remove the SSH rule entirely."
+      ],
+      "cli_example": "aws ec2 revoke-security-group-ingress --group-id {group_id} --region {region} --ip-permissions {ip_permissions}",
+      "verification": "Rescan: the rule should no longer be world-open."
+    },
+    "references": [
+      {
+        "title": "Security group rules",
+        "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html"
+      }
+    ],
+    "benchmarks": [
+      "CIS AWS Foundations Benchmark v1.4 5.2"
+    ],
+    "risk_modifiers": [
+      {
+        "when": "unused_resource",
+        "delta": -1
+      },
+      {
+        "when": "public_instance",
+        "delta": 1
+      }
+    ],
+    "requires": [
+      "ec2:DescribeSecurityGroups"
+    ]
+  },
+  {
+    "id": "NET-002",
+    "title": "RDP (port 3389) is open to the internet",
+    "description": "A security group allows inbound TCP 3389 from 0.0.0.0/0 or ::/0.",
+    "service": "EC2",
+    "category": "Network exposure",
+    "severity": "HIGH",
+    "provider": "aws",
+    "resource_type": "security_group",
+    "check": "sg_rdp_open",
+    "params": {},
+    "evidence_requirements": [
+      "Offending ingress rules",
+      "Security group ID and usage"
+    ],
+    "impact": "Exposed RDP is a primary ransomware entry point and is attacked constantly with credential stuffing and exploits.",
+    "remediation": {
+      "summary": "Restrict RDP to a VPN/bastion or use Session Manager / Fleet Manager.",
+      "steps": [
+        "Remove the world-open RDP rule.",
+        "Allow RDP only from a trusted CIDR or through a bastion/VPN."
+      ],
+      "cli_example": "aws ec2 revoke-security-group-ingress --group-id {group_id} --region {region} --ip-permissions {ip_permissions}",
+      "verification": "Rescan: the rule should no longer be world-open."
+    },
+    "references": [
+      {
+        "title": "Security group rules",
+        "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html"
+      }
+    ],
+    "benchmarks": [
+      "CIS AWS Foundations Benchmark v1.4 5.2"
+    ],
+    "risk_modifiers": [
+      {
+        "when": "unused_resource",
+        "delta": -1
+      },
+      {
+        "when": "public_instance",
+        "delta": 1
+      }
+    ],
+    "requires": [
+      "ec2:DescribeSecurityGroups"
+    ]
+  },
+  {
+    "id": "NET-003",
+    "title": "Database port is open to the internet",
+    "description": "A security group allows a common database port (MySQL, PostgreSQL, SQL Server, MongoDB, Redis, etc.) from 0.0.0.0/0 or ::/0.",
+    "service": "EC2",
+    "category": "Network exposure",
+    "severity": "CRITICAL",
+    "provider": "aws",
+    "resource_type": "security_group",
+    "check": "sg_database_open",
+    "params": {},
+    "evidence_requirements": [
+      "Offending ingress rules and exposed ports"
+    ],
+    "impact": "Directly reachable databases are exploited for data theft, ransomware and destruction. Many databases ship with weak defaults or no authentication.",
+    "remediation": {
+      "summary": "Remove public access; allow only application security groups.",
+      "steps": [
+        "Delete the world-open rule.",
+        "Reference the application's security group as the source instead of a CIDR.",
+        "Place databases in private subnets."
+      ],
+      "cli_example": "aws ec2 revoke-security-group-ingress --group-id {group_id} --region {region} --ip-permissions {ip_permissions}",
+      "verification": "Rescan: the rule should no longer be world-open."
+    },
+    "references": [
+      {
+        "title": "Security group rules",
+        "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html"
+      }
+    ],
+    "benchmarks": [],
+    "risk_modifiers": [
+      {
+        "when": "unused_resource",
+        "delta": -1
+      },
+      {
+        "when": "public_instance",
+        "delta": 1
+      }
+    ],
+    "requires": [
+      "ec2:DescribeSecurityGroups"
+    ]
+  },
+  {
+    "id": "NET-004",
+    "title": "All ports and protocols are open to the internet",
+    "description": "A security group allows all inbound traffic from 0.0.0.0/0 or ::/0.",
+    "service": "EC2",
+    "category": "Network exposure",
+    "severity": "CRITICAL",
+    "provider": "aws",
+    "resource_type": "security_group",
+    "check": "sg_all_traffic_open",
+    "params": {},
+    "evidence_requirements": [
+      "Offending ingress rules"
+    ],
+    "impact": "Every service on attached instances is reachable by anyone, so any vulnerable or misconfigured service can be exploited.",
+    "remediation": {
+      "summary": "Delete the allow-all rule and open only required ports to required sources.",
+      "steps": [
+        "Remove the all-traffic rule.",
+        "Add specific rules for the ports the workload needs."
+      ],
+      "cli_example": "aws ec2 revoke-security-group-ingress --group-id {group_id} --region {region} --ip-permissions {ip_permissions}",
+      "verification": "Rescan: the rule should no longer be world-open."
+    },
+    "references": [
+      {
+        "title": "Security group rules",
+        "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html"
+      }
+    ],
+    "benchmarks": [
+      "CIS AWS Foundations Benchmark v1.4 5.2"
+    ],
+    "risk_modifiers": [
+      {
+        "when": "unused_resource",
+        "delta": -1
+      },
+      {
+        "when": "public_instance",
+        "delta": 1
+      }
+    ],
+    "requires": [
+      "ec2:DescribeSecurityGroups"
+    ]
+  },
+  {
+    "id": "NET-005",
+    "title": "Legacy or administrative service port is open to the internet",
+    "description": "A security group exposes FTP, Telnet, SMB, NFS, VNC, WinRM, Docker API, Kubelet or similar ports to the internet.",
+    "service": "EC2",
+    "category": "Network exposure",
+    "severity": "HIGH",
+    "provider": "aws",
+    "resource_type": "security_group",
+    "check": "sg_risky_ports_open",
+    "params": {},
+    "evidence_requirements": [
+      "Offending ingress rules and exposed ports"
+    ],
+    "impact": "These protocols are often unencrypted, weakly authenticated or administrative, and are common initial-access vectors.",
+    "remediation": {
+      "summary": "Close the port or restrict it to trusted networks.",
+      "steps": [
+        "Remove the world-open rule.",
+        "Replace legacy protocols with secure alternatives (SFTP, SSM, etc.)."
+      ],
+      "cli_example": "aws ec2 revoke-security-group-ingress --group-id {group_id} --region {region} --ip-permissions {ip_permissions}",
+      "verification": "Rescan: the rule should no longer be world-open."
+    },
+    "references": [
+      {
+        "title": "Security group rules",
+        "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html"
+      }
+    ],
+    "benchmarks": [],
+    "risk_modifiers": [
+      {
+        "when": "unused_resource",
+        "delta": -1
+      }
+    ],
+    "requires": [
+      "ec2:DescribeSecurityGroups"
+    ]
+  },
+  {
+    "id": "NET-006",
+    "title": "Default security group allows inbound traffic from IP ranges",
+    "description": "The VPC default security group has inbound rules that allow IP ranges.",
+    "service": "EC2",
+    "category": "Network exposure",
+    "severity": "MEDIUM",
+    "provider": "aws",
+    "resource_type": "security_group",
+    "check": "sg_default_open",
+    "params": {},
+    "evidence_requirements": [
+      "Default group ingress rules"
+    ],
+    "impact": "Resources launched without an explicit group fall into the default group and silently inherit its rules.",
+    "remediation": {
+      "summary": "Remove all rules from the default security group.",
+      "steps": [
+        "Delete all inbound rules from the default group.",
+        "Use purpose-built security groups for workloads."
+      ],
+      "cli_example": "aws ec2 revoke-security-group-ingress --group-id {group_id} --region {region} --ip-permissions {ip_permissions}",
+      "verification": "Rescan: the default group should have no IP-range rules."
+    },
+    "references": [
+      {
+        "title": "Default security groups",
+        "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html"
+      }
+    ],
+    "benchmarks": [
+      "CIS AWS Foundations Benchmark v1.4 5.3"
+    ],
+    "risk_modifiers": [],
+    "requires": [
+      "ec2:DescribeSecurityGroups"
+    ]
+  }
+]

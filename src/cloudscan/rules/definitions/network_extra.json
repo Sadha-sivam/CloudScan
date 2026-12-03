@@ -1,0 +1,119 @@
+[
+  {
+    "id": "NET-007",
+    "title": "Security group allows unrestricted outbound traffic",
+    "description": "A non-default security group allows all protocols and ports to 0.0.0.0/0. OPT-IN (disabled by default): the AWS default is unrestricted egress, so enabling it is a hardening policy choice.",
+    "service": "VPC",
+    "category": "Network exposure",
+    "severity": "LOW",
+    "provider": "aws",
+    "resource_type": "security_group",
+    "check": "sg_unrestricted_egress",
+    "params": {},
+    "requires": [
+      "ec2:DescribeSecurityGroups"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "Compromised workloads can reach any internet destination for command and control or data exfiltration.",
+    "remediation": {
+      "summary": "Restrict egress to required destinations and ports.",
+      "steps": [
+        "Restrict egress to required destinations and ports."
+      ],
+      "cli_example": null,
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: sg",
+        "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html"
+      }
+    ],
+    "benchmarks": [],
+    "risk_modifiers": [],
+    "enabled": false
+  },
+  {
+    "id": "NET-008",
+    "title": "EC2 instance has a public IP address",
+    "description": "A running instance has a public IPv4 address. Severity rises when an attached security group admits traffic from the internet.",
+    "service": "EC2",
+    "category": "Network exposure",
+    "severity": "LOW",
+    "provider": "aws",
+    "resource_type": "ec2_instance",
+    "check": "ec2_public_ip",
+    "params": {},
+    "requires": [
+      "ec2:DescribeInstances",
+      "ec2:DescribeSecurityGroups"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "Public instances are directly reachable and scanned continuously.",
+    "remediation": {
+      "summary": "Place instances in private subnets behind a load balancer or use SSM Session Manager.",
+      "steps": [
+        "Place instances in private subnets behind a load balancer or use SSM Session Manager."
+      ],
+      "cli_example": null,
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: sg",
+        "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html"
+      }
+    ],
+    "benchmarks": [],
+    "risk_modifiers": [
+      {
+        "when": "world_open_sg",
+        "delta": 1
+      }
+    ],
+    "enabled": true
+  },
+  {
+    "id": "NET-009",
+    "title": "VPC has no flow logs",
+    "description": "No VPC Flow Log is configured for the VPC.",
+    "service": "VPC",
+    "category": "Logging gap",
+    "severity": "MEDIUM",
+    "provider": "aws",
+    "resource_type": "vpc",
+    "check": "vpc_flow_logs",
+    "params": {},
+    "requires": [
+      "ec2:DescribeVpcs",
+      "ec2:DescribeFlowLogs"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "Network traffic cannot be investigated after an incident.",
+    "remediation": {
+      "summary": "Create a flow log to CloudWatch Logs or S3.",
+      "steps": [
+        "Create a flow log to CloudWatch Logs or S3."
+      ],
+      "cli_example": "aws ec2 create-flow-logs --resource-type VPC --resource-ids {vpc_id} --traffic-type ALL --log-destination-type cloud-watch-logs --log-group-name vpc-flow-logs --deliver-logs-permission-arn <role-arn> --region {region}",
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: flow",
+        "url": "https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html"
+      }
+    ],
+    "benchmarks": [
+      "CIS AWS Foundations 3.7 (v1.4: 3.9)"
+    ],
+    "risk_modifiers": [],
+    "enabled": true
+  }
+]

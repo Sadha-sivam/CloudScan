@@ -1,0 +1,131 @@
+[
+  {
+    "id": "S3-006",
+    "title": "S3 bucket policy does not enforce TLS",
+    "description": "The bucket policy has no Deny statement for requests where aws:SecureTransport is false, so objects can be requested over plain HTTP.",
+    "service": "S3",
+    "category": "Encryption in transit",
+    "severity": "MEDIUM",
+    "provider": "aws",
+    "resource_type": "s3_bucket",
+    "check": "s3_secure_transport",
+    "params": {},
+    "requires": [
+      "s3:ListBuckets",
+      "s3:GetBucketPolicy"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "Data and credentials in requests can be intercepted or altered by anyone on the network path.",
+    "remediation": {
+      "summary": "Add a Deny statement for Principal * with Condition Bool aws:SecureTransport=false covering s3:* on the bucket and its objects.",
+      "steps": [
+        "Add a Deny statement for Principal * with Condition Bool aws:SecureTransport=false covering s3:* on the bucket and its objects.",
+        "Test applications still connect over HTTPS."
+      ],
+      "cli_example": "aws s3api put-bucket-policy --bucket {bucket} --policy file://deny-insecure-transport.json",
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: s3bp",
+        "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/security-best-practices.html"
+      }
+    ],
+    "benchmarks": [
+      "AWS FSBP S3.5"
+    ],
+    "risk_modifiers": [],
+    "enabled": true
+  },
+  {
+    "id": "S3-007",
+    "title": "S3 bucket policy grants access to another AWS account",
+    "description": "The bucket policy allows specific other AWS accounts (not listed as trusted, not restricted to your AWS Organization).",
+    "service": "S3",
+    "category": "Cross-account access",
+    "severity": "MEDIUM",
+    "provider": "aws",
+    "resource_type": "s3_bucket",
+    "check": "s3_cross_account",
+    "params": {},
+    "requires": [
+      "s3:ListBuckets",
+      "s3:GetBucketPolicy"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "A compromise or misconfiguration in another account becomes access to this bucket's data.",
+    "remediation": {
+      "summary": "Confirm each external account is intended.",
+      "steps": [
+        "Confirm each external account is intended.",
+        "Add the account to trusted_account_ids in the rule configuration if approved, or restrict with aws:PrincipalOrgID.",
+        "Remove unneeded grants."
+      ],
+      "cli_example": null,
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: s3pol",
+        "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/example-bucket-policies.html"
+      }
+    ],
+    "benchmarks": [],
+    "risk_modifiers": [
+      {
+        "when": "unconditioned",
+        "delta": 1
+      }
+    ],
+    "enabled": true
+  },
+  {
+    "id": "S3-008",
+    "title": "CloudTrail log bucket has no S3 Object Lock",
+    "description": "The bucket receives CloudTrail logs but Object Lock is not enabled, so logs can be overwritten or deleted.",
+    "service": "S3",
+    "category": "Log protection",
+    "severity": "LOW",
+    "provider": "aws",
+    "resource_type": "s3_bucket",
+    "check": "s3_cloudtrail_object_lock",
+    "params": {},
+    "requires": [
+      "s3:ListBuckets",
+      "s3:GetObjectLockConfiguration",
+      "cloudtrail:DescribeTrails"
+    ],
+    "evidence_requirements": [
+      "Resource configuration read from the AWS API"
+    ],
+    "impact": "An attacker with bucket write access can erase audit evidence.",
+    "remediation": {
+      "summary": "Create a new versioned bucket with Object Lock and point the trail at it (Object Lock can only be enabled at creation or via support for existing versioned buckets).",
+      "steps": [
+        "Create a new versioned bucket with Object Lock and point the trail at it (Object Lock can only be enabled at creation or via support for existing versioned buckets).",
+        "Use compliance or governance retention that matches your policy."
+      ],
+      "cli_example": null,
+      "verification": "Rescan: the finding should disappear."
+    },
+    "references": [
+      {
+        "title": "AWS documentation: s3ol",
+        "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html"
+      },
+      {
+        "title": "AWS documentation: ctbp",
+        "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/best-practices-security.html"
+      }
+    ],
+    "benchmarks": [
+      "CIS 3.x (log protection)"
+    ],
+    "risk_modifiers": [],
+    "enabled": true
+  }
+]

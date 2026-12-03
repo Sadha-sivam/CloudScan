@@ -1,0 +1,1096 @@
+{
+  "_meta": {
+    "name": "hardened",
+    "description": "A clean sample AWS account that follows the rules CloudScan checks."
+  },
+  "account_id": "123456789012",
+  "partition": "aws",
+  "regions": [
+    "us-east-1"
+  ],
+  "s3": {
+    "account_public_access_block": {
+      "BlockPublicAcls": true,
+      "IgnorePublicAcls": true,
+      "BlockPublicPolicy": true,
+      "RestrictPublicBuckets": true
+    },
+    "buckets": [
+      {
+        "Name": "acme-customer-exports",
+        "Region": "us-east-1",
+        "CreationDate": "{{days_ago:800}}",
+        "Tags": {
+          "data-classification": "confidential"
+        },
+        "PublicAccessBlock": {
+          "BlockPublicAcls": true,
+          "IgnorePublicAcls": true,
+          "BlockPublicPolicy": true,
+          "RestrictPublicBuckets": true
+        },
+        "PolicyStatus": {
+          "IsPublic": false
+        },
+        "Policy": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Sid": "DenyInsecureTransport",
+              "Effect": "Deny",
+              "Principal": "*",
+              "Action": "s3:*",
+              "Resource": [
+                "arn:aws:s3:::acme-customer-exports",
+                "arn:aws:s3:::acme-customer-exports/*"
+              ],
+              "Condition": {
+                "Bool": {
+                  "aws:SecureTransport": "false"
+                }
+              }
+            }
+          ]
+        },
+        "Acl": {
+          "Owner": {
+            "ID": "owner"
+          },
+          "Grants": [
+            {
+              "Grantee": {
+                "Type": "CanonicalUser",
+                "ID": "owner"
+              },
+              "Permission": "FULL_CONTROL"
+            }
+          ]
+        },
+        "Encryption": {
+          "Rules": [
+            {
+              "ApplyServerSideEncryptionByDefault": {
+                "SSEAlgorithm": "aws:kms",
+                "KMSMasterKeyID": "arn:aws:kms:us-east-1:123456789012:key/1111aaaa-22bb-33cc-44dd-5555eeee6666"
+              }
+            }
+          ]
+        },
+        "Versioning": {
+          "Status": "Enabled"
+        },
+        "Logging": {
+          "TargetBucket": "acme-access-logs",
+          "TargetPrefix": "acme-customer-exports/"
+        }
+      },
+      {
+        "Name": "acme-public-assets",
+        "Region": "us-east-1",
+        "CreationDate": "{{days_ago:800}}",
+        "Tags": {
+          "team": "web"
+        },
+        "PublicAccessBlock": {
+          "BlockPublicAcls": true,
+          "IgnorePublicAcls": true,
+          "BlockPublicPolicy": true,
+          "RestrictPublicBuckets": true
+        },
+        "PolicyStatus": {
+          "IsPublic": false
+        },
+        "Policy": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Sid": "DenyInsecureTransport",
+              "Effect": "Deny",
+              "Principal": "*",
+              "Action": "s3:*",
+              "Resource": [
+                "arn:aws:s3:::acme-public-assets",
+                "arn:aws:s3:::acme-public-assets/*"
+              ],
+              "Condition": {
+                "Bool": {
+                  "aws:SecureTransport": "false"
+                }
+              }
+            }
+          ]
+        },
+        "Acl": {
+          "Owner": {
+            "ID": "owner"
+          },
+          "Grants": [
+            {
+              "Grantee": {
+                "Type": "CanonicalUser",
+                "ID": "owner"
+              },
+              "Permission": "FULL_CONTROL"
+            }
+          ]
+        },
+        "Encryption": {
+          "Rules": [
+            {
+              "ApplyServerSideEncryptionByDefault": {
+                "SSEAlgorithm": "aws:kms",
+                "KMSMasterKeyID": "arn:aws:kms:us-east-1:123456789012:key/1111aaaa-22bb-33cc-44dd-5555eeee6666"
+              }
+            }
+          ]
+        },
+        "Versioning": {
+          "Status": "Enabled"
+        },
+        "Logging": {
+          "TargetBucket": "acme-access-logs",
+          "TargetPrefix": "acme-public-assets/"
+        }
+      },
+      {
+        "Name": "acme-app-logs",
+        "Region": "us-east-1",
+        "CreationDate": "{{days_ago:800}}",
+        "Tags": {},
+        "PublicAccessBlock": {
+          "BlockPublicAcls": true,
+          "IgnorePublicAcls": true,
+          "BlockPublicPolicy": true,
+          "RestrictPublicBuckets": true
+        },
+        "PolicyStatus": {
+          "IsPublic": false
+        },
+        "Policy": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Sid": "DenyInsecureTransport",
+              "Effect": "Deny",
+              "Principal": "*",
+              "Action": "s3:*",
+              "Resource": [
+                "arn:aws:s3:::acme-app-logs",
+                "arn:aws:s3:::acme-app-logs/*"
+              ],
+              "Condition": {
+                "Bool": {
+                  "aws:SecureTransport": "false"
+                }
+              }
+            }
+          ]
+        },
+        "Acl": {
+          "Owner": {
+            "ID": "owner"
+          },
+          "Grants": [
+            {
+              "Grantee": {
+                "Type": "CanonicalUser",
+                "ID": "owner"
+              },
+              "Permission": "FULL_CONTROL"
+            }
+          ]
+        },
+        "Encryption": {
+          "Rules": [
+            {
+              "ApplyServerSideEncryptionByDefault": {
+                "SSEAlgorithm": "aws:kms",
+                "KMSMasterKeyID": "arn:aws:kms:us-east-1:123456789012:key/1111aaaa-22bb-33cc-44dd-5555eeee6666"
+              }
+            }
+          ]
+        },
+        "Versioning": {
+          "Status": "Enabled"
+        },
+        "Logging": {
+          "TargetBucket": "acme-access-logs",
+          "TargetPrefix": "acme-app-logs/"
+        }
+      },
+      {
+        "Name": "acme-secure-data",
+        "Region": "us-east-1",
+        "CreationDate": "{{days_ago:800}}",
+        "Tags": {
+          "data-classification": "restricted"
+        },
+        "PublicAccessBlock": {
+          "BlockPublicAcls": true,
+          "IgnorePublicAcls": true,
+          "BlockPublicPolicy": true,
+          "RestrictPublicBuckets": true
+        },
+        "PolicyStatus": {
+          "IsPublic": false
+        },
+        "Policy": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Sid": "DenyInsecureTransport",
+              "Effect": "Deny",
+              "Principal": "*",
+              "Action": "s3:*",
+              "Resource": [
+                "arn:aws:s3:::acme-secure-data",
+                "arn:aws:s3:::acme-secure-data/*"
+              ],
+              "Condition": {
+                "Bool": {
+                  "aws:SecureTransport": "false"
+                }
+              }
+            }
+          ]
+        },
+        "Acl": {
+          "Owner": {
+            "ID": "owner"
+          },
+          "Grants": [
+            {
+              "Grantee": {
+                "Type": "CanonicalUser",
+                "ID": "owner"
+              },
+              "Permission": "FULL_CONTROL"
+            }
+          ]
+        },
+        "Encryption": {
+          "Rules": [
+            {
+              "ApplyServerSideEncryptionByDefault": {
+                "SSEAlgorithm": "aws:kms",
+                "KMSMasterKeyID": "arn:aws:kms:us-east-1:123456789012:key/1111aaaa-22bb-33cc-44dd-5555eeee6666"
+              }
+            }
+          ]
+        },
+        "Versioning": {
+          "Status": "Enabled"
+        },
+        "Logging": {
+          "TargetBucket": "acme-access-logs",
+          "TargetPrefix": "acme-secure-data/"
+        }
+      }
+    ]
+  },
+  "iam": {
+    "account_summary": {
+      "AccountMFAEnabled": 1,
+      "AccountAccessKeysPresent": 0,
+      "Users": 2
+    },
+    "root_credential_report": {
+      "user": "<root_account>",
+      "password_last_used": "{{days_ago:400}}",
+      "mfa_active": "true",
+      "access_key_1_active": "false",
+      "access_key_1_last_used_date": "N/A",
+      "access_key_2_active": "false",
+      "access_key_2_last_used_date": "N/A"
+    },
+    "policies": [
+      {
+        "PolicyName": "readonly-analytics",
+        "Arn": "arn:aws:iam::123456789012:policy/readonly-analytics",
+        "AttachmentCount": 1,
+        "IsAwsManaged": false,
+        "Document": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Action": [
+                "athena:Get*"
+              ],
+              "Resource": "*"
+            }
+          ]
+        }
+      }
+    ],
+    "users": [
+      {
+        "UserName": "carol.analyst",
+        "Arn": "arn:aws:iam::123456789012:user/carol.analyst",
+        "UserId": "AIDAEXAMPLECAROLX",
+        "CreateDate": "{{days_ago:900}}",
+        "Tags": {},
+        "HasLoginProfile": true,
+        "MfaDevices": [
+          {
+            "SerialNumber": "arn:aws:iam::123456789012:mfa/carol.analyst",
+            "EnableDate": "{{days_ago:700}}"
+          }
+        ],
+        "AccessKeys": [
+          {
+            "AccessKeyId": "MOCKACCESSCAROL0004",
+            "Status": "Active",
+            "CreateDate": "{{days_ago:20}}",
+            "LastUsedDate": "{{days_ago:3}}",
+            "LastUsedService": "s3"
+          }
+        ],
+        "AttachedPolicies": [],
+        "InlinePolicies": {},
+        "Groups": [
+          {
+            "GroupName": "Analysts",
+            "AttachedPolicies": [
+              {
+                "PolicyName": "ReadOnlyAccess",
+                "PolicyArn": "arn:aws:iam::aws:policy/ReadOnlyAccess"
+              }
+            ],
+            "InlinePolicies": {}
+          }
+        ],
+        "PasswordLastUsed": "{{days_ago:3}}"
+      },
+      {
+        "UserName": "dave.dev",
+        "Arn": "arn:aws:iam::123456789012:user/dave.dev",
+        "UserId": "AIDAEXAMPLEDAVEXD",
+        "CreateDate": "{{days_ago:900}}",
+        "Tags": {},
+        "HasLoginProfile": true,
+        "MfaDevices": [
+          {
+            "SerialNumber": "arn:aws:iam::123456789012:mfa/dave.dev",
+            "EnableDate": "{{days_ago:700}}"
+          }
+        ],
+        "AccessKeys": [],
+        "AttachedPolicies": [],
+        "InlinePolicies": {},
+        "Groups": [
+          {
+            "GroupName": "Developers",
+            "AttachedPolicies": [
+              {
+                "PolicyName": "readonly-analytics",
+                "PolicyArn": "arn:aws:iam::123456789012:policy/readonly-analytics"
+              }
+            ],
+            "InlinePolicies": {}
+          }
+        ],
+        "PasswordLastUsed": "{{days_ago:3}}"
+      }
+    ],
+    "password_policy": {
+      "MinimumPasswordLength": 14,
+      "RequireSymbols": true,
+      "RequireNumbers": true,
+      "RequireUppercaseCharacters": true,
+      "RequireLowercaseCharacters": true,
+      "PasswordReusePrevention": 24
+    },
+    "roles": [
+      {
+        "RoleName": "fn-role",
+        "Arn": "arn:aws:iam::123456789012:role/fn-role",
+        "Path": "/",
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "AttachedPolicies": [],
+        "InlinePolicies": {
+          "logs": {
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": "logs:*",
+                "Resource": "arn:aws:logs:us-east-1:123456789012:*"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "ec2": {
+    "security_groups": [
+      {
+        "GroupId": "sg-0a1b2c3d4e5f60001",
+        "GroupName": "web-sg",
+        "Description": "web-sg security group",
+        "VpcId": "vpc-0abc123def4567890",
+        "IpPermissions": [
+          {
+            "IpProtocol": "tcp",
+            "IpRanges": [
+              {
+                "CidrIp": "0.0.0.0/0"
+              }
+            ],
+            "Ipv6Ranges": [],
+            "UserIdGroupPairs": [],
+            "PrefixListIds": [],
+            "FromPort": 80,
+            "ToPort": 80
+          },
+          {
+            "IpProtocol": "tcp",
+            "IpRanges": [
+              {
+                "CidrIp": "0.0.0.0/0"
+              }
+            ],
+            "Ipv6Ranges": [],
+            "UserIdGroupPairs": [],
+            "PrefixListIds": [],
+            "FromPort": 443,
+            "ToPort": 443
+          }
+        ],
+        "Region": "us-east-1",
+        "InUse": true
+      },
+      {
+        "GroupId": "sg-0a1b2c3d4e5f60003",
+        "GroupName": "db-sg",
+        "Description": "db-sg security group",
+        "VpcId": "vpc-0abc123def4567890",
+        "IpPermissions": [
+          {
+            "IpProtocol": "tcp",
+            "IpRanges": [],
+            "Ipv6Ranges": [],
+            "UserIdGroupPairs": [
+              {
+                "GroupId": "sg-0a1b2c3d4e5f60007"
+              }
+            ],
+            "PrefixListIds": [],
+            "FromPort": 5432,
+            "ToPort": 5432
+          }
+        ],
+        "Region": "us-east-1",
+        "InUse": true
+      },
+      {
+        "GroupId": "sg-0a1b2c3d4e5f60006",
+        "GroupName": "default",
+        "Description": "default security group",
+        "VpcId": "vpc-0abc123def4567890",
+        "IpPermissions": [],
+        "Region": "us-east-1",
+        "InUse": true
+      },
+      {
+        "GroupId": "sg-0a1b2c3d4e5f60007",
+        "GroupName": "app-internal",
+        "Description": "app-internal security group",
+        "VpcId": "vpc-0abc123def4567890",
+        "IpPermissions": [
+          {
+            "IpProtocol": "tcp",
+            "IpRanges": [],
+            "Ipv6Ranges": [],
+            "UserIdGroupPairs": [
+              {
+                "GroupId": "sg-0a1b2c3d4e5f60001"
+              }
+            ],
+            "PrefixListIds": [],
+            "FromPort": 8080,
+            "ToPort": 8080
+          },
+          {
+            "IpProtocol": "tcp",
+            "IpRanges": [
+              {
+                "CidrIp": "10.0.0.0/8"
+              }
+            ],
+            "Ipv6Ranges": [],
+            "UserIdGroupPairs": [],
+            "PrefixListIds": [],
+            "FromPort": 22,
+            "ToPort": 22
+          }
+        ],
+        "Region": "us-east-1",
+        "InUse": true
+      }
+    ],
+    "instances": [
+      {
+        "InstanceId": "i-0aaa111122223333",
+        "Region": "us-east-1",
+        "State": "running",
+        "PublicIpAddress": null,
+        "VpcId": "vpc-0abc123def4567890",
+        "SecurityGroupIds": [
+          "sg-0a1b2c3d4e5f60001"
+        ],
+        "MetadataOptions": {
+          "HttpTokens": "required",
+          "HttpEndpoint": "enabled"
+        },
+        "Tags": [
+          {
+            "Key": "Name",
+            "Value": "web-1"
+          }
+        ]
+      }
+    ],
+    "volumes": [
+      {
+        "VolumeId": "vol-0aaa111122223333",
+        "Region": "us-east-1",
+        "Encrypted": true,
+        "State": "in-use",
+        "Attachments": [
+          "i-0aaa111122223333"
+        ],
+        "Size": 50
+      }
+    ],
+    "vpcs": [
+      {
+        "VpcId": "vpc-0abc123def4567890",
+        "Region": "us-east-1",
+        "IsDefault": false,
+        "FlowLogsEnabled": true
+      }
+    ],
+    "public_artifacts": [],
+    "ebs_default_encryption": {
+      "us-east-1": true
+    }
+  },
+  "cloudtrail": {
+    "trails": [
+      {
+        "Name": "main-trail",
+        "TrailARN": "arn:aws:cloudtrail:us-east-1:123456789012:trail/main-trail",
+        "HomeRegion": "us-east-1",
+        "S3BucketName": "acme-cloudtrail-logs",
+        "IsMultiRegionTrail": true,
+        "IsOrganizationTrail": false,
+        "LogFileValidationEnabled": true,
+        "IsLogging": true,
+        "KmsKeyId": "arn:aws:kms:us-east-1:123456789012:key/1111aaaa-22bb-33cc-44dd-555555555555",
+        "CloudWatchLogsLogGroupArn": "arn:aws:logs:us-east-1:123456789012:log-group:cloudtrail:*"
+      }
+    ]
+  },
+  "monitoring": {
+    "log_group_arn": "arn:aws:logs:us-east-1:123456789012:log-group:cloudtrail:*",
+    "trail_name": "main-trail",
+    "filters": [
+      {
+        "name": "unauthorized-api-calls",
+        "pattern": "{ unauthorizedoperation accessdenied }",
+        "metric_name": "unauthorized-api-calls",
+        "namespace": "CISBenchmark"
+      },
+      {
+        "name": "console-login-without-mfa",
+        "pattern": "{ consolelogin mfaused != \"Yes\" }",
+        "metric_name": "console-login-without-mfa",
+        "namespace": "CISBenchmark"
+      },
+      {
+        "name": "root-account-usage",
+        "pattern": "{ \\$.userIdentity.type = \"Root\" && $.eventType != \"AwsServiceEvent\" }",
+        "metric_name": "root-account-usage",
+        "namespace": "CISBenchmark"
+      },
+      {
+        "name": "iam-policy-changes",
+        "pattern": "{ DeleteUserPolicy PutRolePolicy CreatePolicy AttachUserPolicy }",
+        "metric_name": "iam-policy-changes",
+        "namespace": "CISBenchmark"
+      },
+      {
+        "name": "cloudtrail-config-changes",
+        "pattern": "{ CreateTrail UpdateTrail DeleteTrail StopLogging }",
+        "metric_name": "cloudtrail-config-changes",
+        "namespace": "CISBenchmark"
+      },
+      {
+        "name": "console-auth-failures",
+        "pattern": "{ ConsoleLogin Failed authentication }",
+        "metric_name": "console-auth-failures",
+        "namespace": "CISBenchmark"
+      },
+      {
+        "name": "cmk-disable-or-deletion",
+        "pattern": "{ DisableKey ScheduleKeyDeletion }",
+        "metric_name": "cmk-disable-or-deletion",
+        "namespace": "CISBenchmark"
+      },
+      {
+        "name": "s3-bucket-policy-changes",
+        "pattern": "{ PutBucketAcl PutBucketPolicy DeleteBucketPolicy }",
+        "metric_name": "s3-bucket-policy-changes",
+        "namespace": "CISBenchmark"
+      },
+      {
+        "name": "config-changes",
+        "pattern": "{ StopConfigurationRecorder DeleteConfigurationRecorder }",
+        "metric_name": "config-changes",
+        "namespace": "CISBenchmark"
+      },
+      {
+        "name": "security-group-changes",
+        "pattern": "{ AuthorizeSecurityGroupIngress RevokeSecurityGroupIngress CreateSecurityGroup }",
+        "metric_name": "security-group-changes",
+        "namespace": "CISBenchmark"
+      },
+      {
+        "name": "nacl-changes",
+        "pattern": "{ CreateNetworkAcl ReplaceNetworkAclEntry DeleteNetworkAcl }",
+        "metric_name": "nacl-changes",
+        "namespace": "CISBenchmark"
+      },
+      {
+        "name": "network-gateway-changes",
+        "pattern": "{ CreateCustomerGateway AttachInternetGateway DeleteInternetGateway }",
+        "metric_name": "network-gateway-changes",
+        "namespace": "CISBenchmark"
+      },
+      {
+        "name": "route-table-changes",
+        "pattern": "{ CreateRouteTable ReplaceRoute DeleteRouteTable }",
+        "metric_name": "route-table-changes",
+        "namespace": "CISBenchmark"
+      },
+      {
+        "name": "vpc-changes",
+        "pattern": "{ CreateVpc DeleteVpc ModifyVpcAttribute }",
+        "metric_name": "vpc-changes",
+        "namespace": "CISBenchmark"
+      }
+    ],
+    "alarms": [
+      {
+        "name": "unauthorized-api-calls",
+        "metric_name": "unauthorized-api-calls",
+        "namespace": "CISBenchmark",
+        "has_actions": true
+      },
+      {
+        "name": "console-login-without-mfa",
+        "metric_name": "console-login-without-mfa",
+        "namespace": "CISBenchmark",
+        "has_actions": true
+      },
+      {
+        "name": "root-account-usage",
+        "metric_name": "root-account-usage",
+        "namespace": "CISBenchmark",
+        "has_actions": true
+      },
+      {
+        "name": "iam-policy-changes",
+        "metric_name": "iam-policy-changes",
+        "namespace": "CISBenchmark",
+        "has_actions": true
+      },
+      {
+        "name": "cloudtrail-config-changes",
+        "metric_name": "cloudtrail-config-changes",
+        "namespace": "CISBenchmark",
+        "has_actions": true
+      },
+      {
+        "name": "console-auth-failures",
+        "metric_name": "console-auth-failures",
+        "namespace": "CISBenchmark",
+        "has_actions": true
+      },
+      {
+        "name": "cmk-disable-or-deletion",
+        "metric_name": "cmk-disable-or-deletion",
+        "namespace": "CISBenchmark",
+        "has_actions": true
+      },
+      {
+        "name": "s3-bucket-policy-changes",
+        "metric_name": "s3-bucket-policy-changes",
+        "namespace": "CISBenchmark",
+        "has_actions": true
+      },
+      {
+        "name": "config-changes",
+        "metric_name": "config-changes",
+        "namespace": "CISBenchmark",
+        "has_actions": true
+      },
+      {
+        "name": "security-group-changes",
+        "metric_name": "security-group-changes",
+        "namespace": "CISBenchmark",
+        "has_actions": true
+      },
+      {
+        "name": "nacl-changes",
+        "metric_name": "nacl-changes",
+        "namespace": "CISBenchmark",
+        "has_actions": true
+      },
+      {
+        "name": "network-gateway-changes",
+        "metric_name": "network-gateway-changes",
+        "namespace": "CISBenchmark",
+        "has_actions": true
+      },
+      {
+        "name": "route-table-changes",
+        "metric_name": "route-table-changes",
+        "namespace": "CISBenchmark",
+        "has_actions": true
+      },
+      {
+        "name": "vpc-changes",
+        "metric_name": "vpc-changes",
+        "namespace": "CISBenchmark",
+        "has_actions": true
+      }
+    ]
+  },
+  "rds": {
+    "instances": [
+      {
+        "DBInstanceIdentifier": "orders-db",
+        "DBInstanceArn": "arn:aws:rds:us-east-1:123456789012:db:orders-db",
+        "Region": "us-east-1",
+        "Engine": "postgres",
+        "PubliclyAccessible": false,
+        "StorageEncrypted": true,
+        "BackupRetentionPeriod": 14,
+        "DeletionProtection": true,
+        "EnabledCloudwatchLogsExports": [
+          "postgresql"
+        ],
+        "VpcSecurityGroups": [
+          {
+            "VpcSecurityGroupId": "sg-0a1b2c3d4e5f60003"
+          }
+        ],
+        "DBSubnetGroup": {
+          "VpcId": "vpc-0abc123def4567890"
+        },
+        "Endpoint": {
+          "Port": 5432
+        }
+      }
+    ],
+    "clusters": [],
+    "snapshots": [
+      {
+        "Kind": "instance",
+        "Region": "us-east-1",
+        "Identifier": "orders-db-manual",
+        "Arn": "arn:aws:rds:us-east-1:123456789012:snapshot:orders-db-manual",
+        "SourceIdentifier": "orders-db",
+        "SnapshotType": "manual",
+        "Encrypted": true,
+        "Public": false
+      }
+    ]
+  },
+  "lambda": {
+    "functions": [
+      {
+        "FunctionName": "orders-api",
+        "FunctionArn": "arn:aws:lambda:us-east-1:123456789012:function:orders-api",
+        "Region": "us-east-1",
+        "Runtime": "python3.12",
+        "PackageType": "Zip",
+        "Role": "arn:aws:iam::123456789012:role/fn-role",
+        "KMSKeyArn": "arn:aws:kms:us-east-1:123456789012:key/1111aaaa-22bb-33cc-44dd-555555555555",
+        "EnvVarNames": [
+          "STAGE"
+        ],
+        "SecretLikeEnv": [],
+        "UrlAuthTypes": [],
+        "Policy": null
+      }
+    ]
+  },
+  "kms": {
+    "keys": [
+      {
+        "KeyId": "1111aaaa-22bb-33cc-44dd-555555555555",
+        "Arn": "arn:aws:kms:us-east-1:123456789012:key/1111aaaa-22bb-33cc-44dd-555555555555",
+        "Region": "us-east-1",
+        "KeyState": "Enabled",
+        "KeyManager": "CUSTOMER",
+        "Origin": "AWS_KMS",
+        "KeySpec": "SYMMETRIC_DEFAULT",
+        "RotationEnabled": true,
+        "Policy": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "AWS": "arn:aws:iam::123456789012:root"
+              },
+              "Action": "kms:*",
+              "Resource": "*"
+            }
+          ]
+        },
+        "Grants": []
+      }
+    ]
+  },
+  "secrets": {
+    "secrets": [
+      {
+        "Name": "prod/db",
+        "ARN": "arn:aws:secretsmanager:us-east-1:123456789012:secret:prod/db-AbCdEf",
+        "Region": "us-east-1",
+        "RotationEnabled": true,
+        "Policy": null
+      }
+    ]
+  },
+  "ssm": {
+    "parameters": [
+      {
+        "Name": "/prod/db/password",
+        "Type": "SecureString",
+        "Region": "us-east-1"
+      },
+      {
+        "Name": "/prod/app/color",
+        "Type": "String",
+        "Region": "us-east-1"
+      }
+    ]
+  },
+  "ecr": {
+    "repositories": [
+      {
+        "repositoryName": "orders",
+        "repositoryArn": "arn:aws:ecr:us-east-1:123456789012:repository/orders",
+        "Region": "us-east-1",
+        "imageScanningConfiguration": {
+          "scanOnPush": true
+        },
+        "Policy": null,
+        "LatestImage": {
+          "imageDigest": "sha256:abc",
+          "imageTags": [
+            "latest"
+          ],
+          "imageScanStatus": {
+            "status": "COMPLETE"
+          },
+          "imageScanFindingsSummary": {
+            "findingSeverityCounts": {
+              "MEDIUM": 3
+            }
+          }
+        }
+      }
+    ],
+    "registry_scanning": {
+      "us-east-1": {
+        "scanType": "BASIC",
+        "rules": []
+      }
+    }
+  },
+  "ecs": {
+    "task_definitions": [
+      {
+        "taskDefinitionArn": "arn:aws:ecs:us-east-1:123456789012:task-definition/orders:1",
+        "family": "orders",
+        "Region": "us-east-1",
+        "taskRoleArn": null,
+        "networkMode": "awsvpc",
+        "containerDefinitions": [
+          {
+            "name": "app",
+            "privileged": false,
+            "EnvSecretLike": []
+          }
+        ]
+      }
+    ],
+    "services": [
+      {
+        "serviceArn": "arn:aws:ecs:us-east-1:123456789012:service/prod/orders",
+        "serviceName": "orders",
+        "clusterArn": "arn:aws:ecs:us-east-1:123456789012:cluster/prod",
+        "Region": "us-east-1",
+        "launchType": "FARGATE",
+        "networkConfiguration": {
+          "awsvpcConfiguration": {
+            "assignPublicIp": "DISABLED",
+            "securityGroups": [
+              "sg-0a1b2c3d4e5f60003"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "eks": {
+    "clusters": [
+      {
+        "name": "prod",
+        "arn": "arn:aws:eks:us-east-1:123456789012:cluster/prod",
+        "Region": "us-east-1",
+        "version": "1.30",
+        "resourcesVpcConfig": {
+          "endpointPublicAccess": false,
+          "endpointPrivateAccess": true,
+          "publicAccessCidrs": []
+        },
+        "logging": {
+          "clusterLogging": [
+            {
+              "types": [
+                "api",
+                "audit",
+                "authenticator"
+              ],
+              "enabled": true
+            }
+          ]
+        },
+        "encryptionConfig": [
+          {
+            "resources": [
+              "secrets"
+            ],
+            "provider": {
+              "keyArn": "arn"
+            }
+          }
+        ],
+        "accessConfig": {
+          "authenticationMode": "API"
+        }
+      }
+    ]
+  },
+  "elbv2": {
+    "load_balancers": [
+      {
+        "LoadBalancerArn": "arn:aws:elasticloadbalancing:us-east-1:123456789012:loadbalancer/app/web/50dc6c495c0c9188",
+        "LoadBalancerName": "web",
+        "Type": "application",
+        "Scheme": "internet-facing",
+        "SecurityGroups": [
+          "sg-0a1b2c3d4e5f60001"
+        ],
+        "VpcId": "vpc-0abc123def4567890",
+        "Region": "us-east-1",
+        "Listeners": [
+          {
+            "Port": 80,
+            "Protocol": "HTTP",
+            "DefaultActions": [
+              {
+                "Type": "redirect",
+                "RedirectConfig": {
+                  "Protocol": "HTTPS"
+                }
+              }
+            ]
+          },
+          {
+            "Port": 443,
+            "Protocol": "HTTPS",
+            "SslPolicy": "ELBSecurityPolicy-TLS13-1-2-2021-06",
+            "DefaultActions": [
+              {
+                "Type": "forward"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "ssl_policies": {
+      "us-east-1": {
+        "ELBSecurityPolicy-2016-08": [
+          "TLSv1",
+          "TLSv1.1",
+          "TLSv1.2"
+        ],
+        "ELBSecurityPolicy-TLS13-1-2-2021-06": [
+          "TLSv1.2",
+          "TLSv1.3"
+        ]
+      }
+    }
+  },
+  "sns": {
+    "topics": [
+      {
+        "TopicArn": "arn:aws:sns:us-east-1:123456789012:alerts",
+        "Region": "us-east-1",
+        "Policy": null
+      }
+    ]
+  },
+  "sqs": {
+    "queues": [
+      {
+        "QueueArn": "arn:aws:sqs:us-east-1:123456789012:jobs",
+        "Region": "us-east-1",
+        "Policy": null
+      }
+    ]
+  },
+  "regional": {
+    "guardduty": {
+      "us-east-1": {
+        "enabled": true
+      }
+    },
+    "securityhub": {
+      "us-east-1": {
+        "enabled": true
+      }
+    },
+    "config": {
+      "us-east-1": {
+        "enabled": true
+      }
+    },
+    "backup": {
+      "us-east-1": {
+        "enabled": true,
+        "plans": 1
+      }
+    }
+  }
+}
